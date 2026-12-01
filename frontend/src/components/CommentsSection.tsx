@@ -78,7 +78,13 @@ const CommentsSection = ({ videoId, signedIn }: Props) => {
           <li className="pt-comment" key={comment.id}>
             <img src={userIcon} alt="" />
             <div>
-              <strong>@{comment.authorName}</strong>
+              {comment.authorId === null ? (
+                <strong>@{comment.authorName}</strong>
+              ) : (
+                <Link to={`/users/${comment.authorId}`} className="pt-comment-author">
+                  <strong>@{comment.authorName}</strong>
+                </Link>
+              )}
               <p>{comment.text}</p>
             </div>
           </li>

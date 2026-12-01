@@ -38,6 +38,14 @@ describe('CommentsSection', () => {
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 
+  it('links the author of a user comment to their profile (US-03)', async () => {
+    mockApi({ [COMMENTS]: [{ ...videoComment(2, 'Mine', 'ana'), authorId: 7 }, videoComment(1, 'Imported')] });
+    await renderSection();
+
+    expect(screen.getByRole('link', { name: '@ana' })).toHaveAttribute('href', '/users/7');
+    expect(screen.queryByRole('link', { name: '@viewer' })).not.toBeInTheDocument();
+  });
+
   it('shows an empty state', async () => {
     mockApi({ [COMMENTS]: [] });
     await renderSection();

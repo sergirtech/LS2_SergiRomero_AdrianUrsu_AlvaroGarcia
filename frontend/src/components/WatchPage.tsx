@@ -83,7 +83,13 @@ const WatchPage = () => {
 
         <h1 className="pt-watch-title">{video.title}</h1>
         <div className="pt-watch-channel">
-          <span>{video.author}</span>
+          {video.ownerId === null ? (
+            <span>{video.author}</span>
+          ) : (
+            <Link to={`/users/${video.ownerId}`} className="pt-watch-author">
+              {video.author}
+            </Link>
+          )}
           {user && video.ownerId === user.id && (
             <Link to={`/my-videos?edit=${video.id}`} className="btn btn-outline-secondary btn-sm">
               Edit video

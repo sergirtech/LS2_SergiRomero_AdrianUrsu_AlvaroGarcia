@@ -141,3 +141,20 @@ visitor sees "Sign in to add a comment" instead of the form.
   usernames become editable, old comments keep the old name.
 * The list is not paginated: the video with most comments has 14 today.
 * Replies and likes (US-10), and editing or deleting comments, are out of scope.
+
+## D24 — Profile: description in `app_user`, avatar as an image in its own table (Proposed, US-03)
+US-03 asks for an avatar, a description and a public profile without edit controls.
+* The description is a column of `app_user` (up to 500 characters, trimmed, empty means none). The rule lives in the
+  domain (`User.withDescription`); the frontend repeats it only to answer faster.
+* The avatar is stored in the database, in `user_avatar` (one row per user, `bytea` in PostgreSQL), not in the video
+  store like uploads (D22): it is small (2 MB at most) and is part of the user's data, so it survives restarts and
+  backups with it. A separate table keeps the image out of every user query.
+* Only PNG, JPEG and WebP, detected from the file's bytes, not from its name or the browser's Content-Type. SVG is
+  refused because it can carry scripts. The image is served with `X-Content-Type-Options: nosniff`.
+* `GET /api/users/{id}` is public and has no email; `GET /api/users/{id}/avatar` and `/{id}/videos` too. Editing goes
+  through `PUT /api/users/me`, `PUT`/`DELETE /api/users/me/avatar`: the user is always the one of the session, so
+  nobody can change someone else's profile (401 without a session).
+* The profile returns `avatarVersion` (when the avatar changed) and the frontend asks for
+  `/api/users/{id}/avatar?v={version}`: the browser can cache it for a day and a new avatar still shows at once.
+* The username can't be changed yet: videos and comments store the author's name (D22, D23), so renaming would need
+  to update them too.

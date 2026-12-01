@@ -893,6 +893,87 @@ html[data-bs-theme='dark'] .pt-icon-btn:hover img {
   flex: 0 0 20px;
 }
 
+/* Profile description, edit form and public profile (US-03) */
+.pt-profile-avatar {
+  object-fit: cover;
+}
+
+.pt-profile-identity .pt-profile-description {
+  max-width: 60ch;
+  margin-top: 8px;
+  white-space: pre-line;
+}
+
+.pt-profile-identity .pt-profile-description-empty {
+  color: var(--pt-muted);
+  font-style: italic;
+}
+
+.pt-profile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.pt-profile-editor {
+  max-width: 640px;
+  margin: 0 0 24px;
+  padding: 16px;
+  border: 1px solid var(--pt-border);
+  border-radius: 12px;
+  background: var(--pt-surface);
+}
+
+.pt-profile-editor-avatar {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.pt-profile-editor-avatar .pt-profile-avatar {
+  width: 72px;
+  height: 72px;
+  flex-basis: 72px;
+  border-width: 4px;
+}
+
+.pt-user-profile {
+  max-width: 1200px;
+  margin: 24px auto;
+}
+
+.pt-user-profile-header {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 32px;
+}
+
+.pt-user-profile-header .btn {
+  margin-top: 12px;
+}
+
+.pt-watch-author,
+.pt-comment-author {
+  color: inherit;
+  text-decoration: none;
+}
+
+.pt-watch-author:hover,
+.pt-comment-author:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 576px) {
+  .pt-user-profile-header,
+  .pt-profile-editor-avatar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
 .pt-profile-placeholder {
   max-width: 620px;
   padding: 24px 8px;

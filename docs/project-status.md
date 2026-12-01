@@ -1,6 +1,6 @@
 # Project status
 
-Update this file when a step is finished. Last update: 2026-11-25.
+Update this file when a step is finished. Last update: 2026-12-01.
 
 ## Epic 1 — Authentication (US-01, US-02) · merged to `main` (#2)
 
@@ -36,6 +36,31 @@ Known follow-ups:
   confirmation). Checked on a clean volume: SPA, `/api/videos`, `/media`, register, restart, login.
 * In prod (SPA inside the jar) a reload on `/login` or `/register` probably returns 404, because the backend
   doesn't forward those routes to `index.html`. Confirmed when running in Docker. Fix in a deployment PR.
+
+## Epic 2 — Profile (US-03) · branch `feature/user-profile` · in progress
+
+Prompt: [`prompts/12-user-profile.md`](../prompts/12-user-profile.md). Decision: D24 in [`decisions.md`](decisions.md).
+Builds on the base profile page of `main` (#6, #8); the lists and statistics there are not part of US-03 and still
+live in `localStorage`.
+
+| Step | Task                                                                                     | Status |
+|------|------------------------------------------------------------------------------------------|--------|
+| B1   | Domain: `User.description` (`withDescription`), `Avatar` (PNG/JPEG/WebP by signature, 2 MB), `InvalidProfileException`, `ProfileNotFoundException` | done |
+| B2   | Ports `GetUserProfileUseCase`, `EditProfileUseCase`, `ListUserVideosUseCase`, `AvatarRepository`; `ProfileService` | done |
+| B3   | `app_user.description`, table `user_avatar` (`bytea`), `VideoRepository.countByOwner`, `UserRepository.findById` | done |
+| B4   | `GET /api/users/{id}`, `/{id}/avatar`, `/{id}/videos` (public); `PUT /api/users/me`, `PUT`/`DELETE /api/users/me/avatar` (session); 400/404 JSON; `/users/**` served as SPA route | done |
+| B5   | Backend tests, including HTTP tests with the real security chain (196 tests, JaCoCo met) | done |
+| F1   | `profileApi.ts`, `useUserProfile`; `useVideos` accepts a page fetcher                     | done   |
+| F2   | `/profile`: avatar, description, video count, "Edit profile" (`ProfileEditor`: description, new or removed avatar) | done |
+| F3   | `/users/:userId` public profile with the user's videos, no edit controls; video and comment authors link to it | done |
+| F4   | Frontend tests (128 tests, coverage thresholds met)                                      | done   |
+| C1   | Manual API check against PostgreSQL (scratch database): description saved, PNG avatar stored as `bytea` and served back byte for byte, 401 without session | done |
+| C2   | Manual check of the pages in the browser                                                 | next   |
+| C3   | Prompt approved, PR reviewed, squash merge                                               | pending |
+
+Known limits:
+* The username can't be edited (videos and comments store the author name, D24).
+* The avatar is not shown in the navbar or next to comments yet.
 
 ## Epic 3 — Video catalog (US-04) · branch `feature/video-catalog` · in progress
 
@@ -111,9 +136,9 @@ Known limits:
 ## Other epics
 
 Done on `main`: base profile page (#6, frontend only: profile data and lists live in `localStorage`, no profile API
-yet), PostgreSQL setup for `prod` (#5).
+yet), PostgreSQL setup for `prod` (#5). The profile API arrives with US-03 (Epic 2).
 
-Not started: profile API (US-03), search on the backend (US-08), replies and likes (US-10), analytics (US-11), E2E tests
+Not started: search on the backend (US-08), replies and likes (US-10), analytics (US-11), E2E tests
 (NFR-02), full `docker compose` delivery (NFR-03).
 
 ## Refactor — hexagonal architecture · merged to `main` (#4)

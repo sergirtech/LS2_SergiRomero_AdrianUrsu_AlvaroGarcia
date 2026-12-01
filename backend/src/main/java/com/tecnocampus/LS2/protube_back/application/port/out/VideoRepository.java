@@ -16,6 +16,8 @@ public interface VideoRepository {
     /** Videos of one owner, newest first. */
     PageResult<Video> findPageByOwner(Long ownerId, int page, int size);
 
+    long countByOwner(Long ownerId);
+
     Optional<Video> findByFileKey(String fileKey);
 
     boolean existsByFileKey(String fileKey);

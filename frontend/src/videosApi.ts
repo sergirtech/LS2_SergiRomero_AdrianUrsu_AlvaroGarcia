@@ -87,7 +87,8 @@ export const parseTags = (text: string): string[] =>
     .map((tag) => tag.trim())
     .filter((tag) => tag.length > 0);
 
-const failure = async (response: Response, fallback: string): Promise<VideoApiError> => {
+/** Turns an error response into a VideoApiError with the backend message (also used by profileApi). */
+export const failure = async (response: Response, fallback: string): Promise<VideoApiError> => {
   const data = (await response.json().catch(() => ({}))) as { message?: string };
   if (response.status === 401) {
     return new VideoApiError(401, 'Your session has expired. Sign in again.');
@@ -96,7 +97,7 @@ const failure = async (response: Response, fallback: string): Promise<VideoApiEr
 };
 
 // The session lives in the JSESSIONID cookie, so the calls that need a user send credentials (D17).
-const send = async (url: string, init: RequestInit): Promise<Response> => {
+export const send = async (url: string, init: RequestInit): Promise<Response> => {
   try {
     return await fetch(url, { ...init, credentials: 'include' });
   } catch {

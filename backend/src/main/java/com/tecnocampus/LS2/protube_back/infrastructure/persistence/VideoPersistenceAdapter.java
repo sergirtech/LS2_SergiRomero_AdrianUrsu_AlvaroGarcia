@@ -45,6 +45,11 @@ public class VideoPersistenceAdapter implements VideoRepository {
     }
 
     @Override
+    public long countByOwner(Long ownerId) {
+        return jpaRepository.countByOwnerId(ownerId);
+    }
+
+    @Override
     public Optional<Video> findByFileKey(String fileKey) {
         return jpaRepository.findByFileKey(fileKey).map(VideoJpaEntity::toDomain);
     }

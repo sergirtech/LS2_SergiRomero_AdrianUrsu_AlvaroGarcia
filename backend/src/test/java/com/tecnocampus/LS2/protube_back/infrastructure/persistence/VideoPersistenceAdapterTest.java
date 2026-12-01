@@ -3,6 +3,7 @@ package com.tecnocampus.LS2.protube_back.infrastructure.persistence;
 import com.tecnocampus.LS2.protube_back.application.port.out.VideoRepository;
 import com.tecnocampus.LS2.protube_back.domain.model.PageResult;
 import com.tecnocampus.LS2.protube_back.domain.model.Video;
+import com.tecnocampus.LS2.protube_back.domain.model.VideoFixtures;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
@@ -95,6 +96,24 @@ class VideoPersistenceAdapterTest {
         assertEquals(List.of(second.id(), first.id()), page.items().stream().map(Video::id).toList());
         assertEquals(2, page.totalItems());
         assertFalse(page.hasNext());
+    }
+
+    @Test
+    void countByOwnerCountsOnlyThatOwnersVideos() {
+        videoRepository.save(ownedBy(1L, "a"));
+        videoRepository.save(ownedBy(1L, "b"));
+        videoRepository.save(ownedBy(2L, "c"));
+        videoRepository.save(video(null, "imported"));
+
+        assertEquals(2, videoRepository.countByOwner(1L));
+        assertEquals(1, videoRepository.countByOwner(2L));
+        assertEquals(0, videoRepository.countByOwner(3L));
+    }
+
+    private static Video ownedBy(Long ownerId, String fileKey) {
+        Video base = VideoFixtures.ownedVideo(null, ownerId);
+        return new Video(null, fileKey, base.title(), base.author(), base.description(), 0, 0, 0, 0, 0,
+                base.publishedAt(), ownerId, base.tags(), base.category());
     }
 
     @Test
