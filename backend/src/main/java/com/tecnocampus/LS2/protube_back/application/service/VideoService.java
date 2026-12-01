@@ -6,6 +6,7 @@ import com.tecnocampus.LS2.protube_back.application.port.in.GetVideoUseCase;
 import com.tecnocampus.LS2.protube_back.application.port.in.ImportVideosUseCase;
 import com.tecnocampus.LS2.protube_back.application.port.in.ListMyVideosUseCase;
 import com.tecnocampus.LS2.protube_back.application.port.in.ListVideosUseCase;
+import com.tecnocampus.LS2.protube_back.application.port.in.RecordViewUseCase;
 import com.tecnocampus.LS2.protube_back.application.port.in.UploadVideoUseCase;
 import com.tecnocampus.LS2.protube_back.application.port.out.UserRepository;
 import com.tecnocampus.LS2.protube_back.application.port.out.VideoFileStore;
@@ -34,7 +35,7 @@ import java.util.UUID;
 
 @Service
 public class VideoService implements ListVideosUseCase, GetVideoUseCase, ImportVideosUseCase, UploadVideoUseCase,
-        EditVideoUseCase, DeleteVideoUseCase, ListMyVideosUseCase {
+        EditVideoUseCase, DeleteVideoUseCase, ListMyVideosUseCase, RecordViewUseCase {
 
     /** Bytes 4-7 of every MP4 (ISO base media file) are the "ftyp" box type. */
     private static final byte[] MP4_SIGNATURE = "ftyp".getBytes(StandardCharsets.US_ASCII);
@@ -68,6 +69,13 @@ public class VideoService implements ListVideosUseCase, GetVideoUseCase, ImportV
     @Override
     public Video getVideo(Long id) {
         return videoRepository.findById(id).orElseThrow(() -> new VideoNotFoundException(id));
+    }
+
+    @Override
+    public void recordView(Long videoId) {
+        if (!videoRepository.incrementViewCount(videoId)) {
+            throw new VideoNotFoundException(videoId);
+        }
     }
 
     @Override

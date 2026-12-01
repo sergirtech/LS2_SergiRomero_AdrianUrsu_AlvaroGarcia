@@ -32,7 +32,9 @@ public class SecurityConfig {
                 .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(antMatcher(HttpMethod.POST, "/api/auth/register"),
-                                antMatcher(HttpMethod.POST, "/api/auth/login")).permitAll()
+                                antMatcher(HttpMethod.POST, "/api/auth/login"),
+                                // Visitors watch videos too, so their views count (US-11).
+                                antMatcher(HttpMethod.POST, "/api/videos/*/views")).permitAll()
                         // Before the public GET /api/videos/** rule: the user's own videos need a session.
                         .requestMatchers(antMatcher(HttpMethod.GET, "/api/videos/mine")).authenticated()
                         .requestMatchers(antMatcher(HttpMethod.GET, "/api/videos/**"),

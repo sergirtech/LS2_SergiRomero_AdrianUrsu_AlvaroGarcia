@@ -4,8 +4,11 @@ import com.tecnocampus.LS2.protube_back.application.port.out.CommentRepository;
 import com.tecnocampus.LS2.protube_back.domain.model.Comment;
 import org.springframework.stereotype.Component;
 
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 /** Output adapter: implements the {@link CommentRepository} port with Spring Data JPA. */
 @Component
@@ -44,6 +47,16 @@ public class CommentPersistenceAdapter implements CommentRepository {
     @Override
     public boolean existsImportedByVideoId(Long videoId) {
         return jpaRepository.existsByVideo_IdAndAuthorIdIsNull(videoId);
+    }
+
+    @Override
+    public Map<Long, Long> countByVideoIds(Collection<Long> videoIds) {
+        if (videoIds.isEmpty()) {
+            return Map.of();
+        }
+        return jpaRepository.countByVideoIds(videoIds).stream()
+                .collect(Collectors.toMap(CommentJpaRepository.VideoCount::getVideoId,
+                        CommentJpaRepository.VideoCount::getTotal));
     }
 
     private CommentJpaEntity toEntity(Comment comment) {

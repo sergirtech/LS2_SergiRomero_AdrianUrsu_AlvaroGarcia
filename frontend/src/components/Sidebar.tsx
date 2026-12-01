@@ -9,6 +9,7 @@ const ITEMS = [
   // The playback history is still a placeholder page inside the profile.
   { label: 'Upload', icon: 'M12 16V4m0 0l-5 5m5-5l5 5M4 20h16', to: '/upload' },
   { label: 'My videos', icon: 'M4 5h16v14H4zM10 9v6l5-3z', to: '/my-videos' },
+  { label: 'Analytics', icon: 'M5 20V11M12 20V4M19 20v-6M3 20h18', to: '/analytics' },
   { label: 'History', icon: 'M12 7v5l3 3M3 12a9 9 0 1 0 3-6.7M3 4v4h4', to: '/profile/history' },
 ];
 

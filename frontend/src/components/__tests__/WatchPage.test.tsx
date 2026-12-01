@@ -51,6 +51,31 @@ describe('WatchPage', () => {
     expect(screen.getByRole('link', { name: /Recommended video/ })).toHaveAttribute('href', '/watch/2');
   });
 
+  it('counts one view when the video opens (US-11)', async () => {
+    api({ 'POST /videos/1/views': reply(204) });
+    await renderWatchPage();
+
+    expect(await screen.findByLabelText('Featured video')).toBeInTheDocument();
+    const views = fetchMock.mock.calls.filter(([url]) => String(url).endsWith('/videos/1/views'));
+    expect(views).toHaveLength(1);
+    expect(views[0][1]?.method).toBe('POST');
+  });
+
+  it('still plays the video when the view cannot be counted', async () => {
+    api({ 'POST /videos/1/views': reply(500) });
+    await renderWatchPage();
+
+    expect(await screen.findByLabelText('Featured video')).toBeInTheDocument();
+  });
+
+  it('does not count a view for an unknown video', async () => {
+    api({ '/videos/1': reply(404) });
+    await renderWatchPage();
+
+    expect(await screen.findByRole('heading', { name: 'Video not found' })).toBeInTheDocument();
+    expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith('/views'))).toBe(false);
+  });
+
   it('lets a signed-in user add a comment (US-09)', async () => {
     api({ 'POST /videos/1/comments': reply(201, videoComment(2, 'My comment', 'ana')) });
     await renderWatchPage();

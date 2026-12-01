@@ -132,12 +132,34 @@ Known limits:
   `comment_like`).
 * Comments and replies can't be edited or deleted, and the list is still not paginated.
 
+## Epic 7 — Analytics (US-11) · branch `feature/video-analytics` · in progress
+
+Prompt: [`prompts/14-video-analytics.md`](../prompts/14-video-analytics.md). Decision: D26 in
+[`decisions.md`](decisions.md).
+
+| Step | Task                                                                                     | Status |
+|------|------------------------------------------------------------------------------------------|--------|
+| B1   | Domain `VideoStats`, `ChannelAnalytics` (most viewed first, totals, empty without uploads) | done |
+| B2   | Ports `GetMyAnalyticsUseCase`, `RecordViewUseCase`; `VideoRepository.findAllByOwner` / `incrementViewCount`, `countByVideoIds` in the comment and comment-like repositories; `AnalyticsService`, `VideoService.recordView` | done |
+| B3   | `POST /api/videos/{id}/views` (public, 204/404), `GET /api/analytics` (session, 401)     | done   |
+| B4   | Backend tests (206 tests, JaCoCo met)                                                    | done   |
+| F1   | `analyticsApi.ts` (`fetchAnalytics`, `recordView`); `WatchPage` counts a view when a video loads | done |
+| F2   | `AnalyticsPage` at `/analytics` (totals, table, empty state, errors), sidebar link       | done   |
+| F3   | Frontend tests (130 tests, coverage thresholds met)                                      | done   |
+| C1   | Manual check on a copy of the PostgreSQL data: 401 without session, empty for a new user, 20 concurrent views add exactly 20, 404/400 for unknown/invalid ids, comment + reply + 2 likes counted, other users don't see them | done |
+| C2   | Manual check of the page in the browser                                                  | next   |
+| C3   | Prompt approved, PR reviewed, squash merge                                               | pending |
+
+Known limits:
+* Views are not deduplicated: a reload counts again (D26).
+* No history over time (views per day, etc.): only the current totals.
+
 ## Other epics
 
 Done on `main`: base profile page (#6, frontend only: profile data and lists live in `localStorage`, no profile API
 yet), PostgreSQL setup for `prod` (#5).
 
-Not started: profile API (US-03), search on the backend (US-08), analytics (US-11), E2E tests
+Not started: profile API (US-03), search on the backend (US-08), E2E tests
 (NFR-02), full `docker compose` delivery (NFR-03).
 
 ## Refactor — hexagonal architecture · merged to `main` (#4)

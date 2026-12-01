@@ -1,0 +1,113 @@
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import '@testing-library/jest-dom';
+import fetchMock from 'jest-fetch-mock';
+import { MemoryRouter, Route, Routes } from 'react-router';
+
+import { AuthProvider } from '../../useAuth';
+import { mockApi, reply } from '../../testUtils/mockApi';
+import type { AnalyticsDto } from '../../analyticsApi';
+import AnalyticsPage from '../AnalyticsPage';
+
+const ana = { id: 1, email: 'ana@mail.com', username: 'ana' };
+
+const ANALYTICS: AnalyticsDto = {
+  totals: { videos: 2, views: 1250, comments: 3, commentLikes: 4 },
+  videos: [
+    { id: 7, title: 'Popular clip', publishedAt: '2026-11-20T10:00:00Z', views: 1200, comments: 3, commentLikes: 4 },
+    { id: 5, title: 'Quiet clip', publishedAt: null, views: 50, comments: 0, commentLikes: 0 },
+  ],
+};
+
+const EMPTY: AnalyticsDto = { totals: { videos: 0, views: 0, comments: 0, commentLikes: 0 }, videos: [] };
+
+const renderAnalytics = async () => {
+  render(
+    <AuthProvider>
+      <MemoryRouter initialEntries={['/analytics']}>
+        <Routes>
+          <Route path="/analytics" element={<AnalyticsPage />} />
+          <Route path="/login" element={<p>Login page</p>} />
+        </Routes>
+      </MemoryRouter>
+    </AuthProvider>
+  );
+  await act(async () => {});
+};
+
+describe('AnalyticsPage', () => {
+  beforeEach(() => {
+    fetchMock.resetMocks();
+  });
+
+  it('sends visitors to the login page', async () => {
+    mockApi({ '/auth/me': reply(401) });
+    await renderAnalytics();
+
+    expect(screen.getByText('Login page')).toBeInTheDocument();
+  });
+
+  it('shows the totals and one row per video, most viewed first', async () => {
+    mockApi({ '/auth/me': ana, '/analytics': ANALYTICS });
+    await renderAnalytics();
+
+    const cards = within(await screen.findByLabelText('Totals'));
+    expect(cards.getByText('Views').nextSibling).toHaveTextContent('1,250');
+    expect(cards.getByText('Videos').nextSibling).toHaveTextContent('2');
+    expect(cards.getByText('Comments').nextSibling).toHaveTextContent('3');
+    expect(cards.getByText('Comment likes').nextSibling).toHaveTextContent('4');
+
+    const rows = within(screen.getByRole('table')).getAllByRole('row');
+    expect(rows).toHaveLength(3);
+    expect(rows[1]).toHaveTextContent('Popular clip');
+    expect(rows[1]).toHaveTextContent('Nov 20, 2026');
+    expect(rows[1]).toHaveTextContent('1,200');
+    // No publish date shows "-".
+    expect(
+      within(rows[2])
+        .getAllByRole('cell')
+        .map((cell) => cell.textContent)
+    ).toEqual(['-', '50', '0', '0']);
+    expect(within(rows[1]).getByRole('link', { name: 'Popular clip' })).toHaveAttribute('href', '/watch/7');
+    expect(fetchMock.mock.calls.find(([url]) => String(url).endsWith('/analytics'))?.[1]?.credentials).toBe('include');
+  });
+
+  it('shows an empty state with a link to upload when the user has no videos', async () => {
+    mockApi({ '/auth/me': ana, '/analytics': EMPTY });
+    await renderAnalytics();
+
+    expect(await screen.findByRole('status')).toHaveTextContent("You haven't uploaded any videos yet");
+    expect(screen.getByRole('link', { name: 'Upload your first one' })).toHaveAttribute('href', '/upload');
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('shows the error and loads again on "Try again"', async () => {
+    mockApi({ '/auth/me': ana, '/analytics': reply(500) });
+    await renderAnalytics();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not load your analytics (HTTP 500).');
+
+    mockApi({ '/auth/me': ana, '/analytics': ANALYTICS });
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(await screen.findByRole('table')).toBeInTheDocument();
+  });
+
+  it('asks to sign in again when the session expired', async () => {
+    mockApi({ '/auth/me': ana, '/analytics': reply(401) });
+    await renderAnalytics();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Your session has expired. Sign in again.');
+  });
+
+  it('says when the server cannot be reached', async () => {
+    mockApi({ '/auth/me': ana });
+    fetchMock.mockResponse(async (request) => {
+      if (request.url.endsWith('/analytics')) throw new Error('offline');
+      return { status: 200, body: JSON.stringify(ana) };
+    });
+    await renderAnalytics();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not reach the server. Try again later.');
+  });
+});

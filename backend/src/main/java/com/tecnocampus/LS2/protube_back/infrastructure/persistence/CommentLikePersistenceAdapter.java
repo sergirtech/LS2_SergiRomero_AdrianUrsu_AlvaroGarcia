@@ -5,6 +5,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Component;
 
 import java.time.Instant;
+import java.util.Collection;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -52,5 +53,15 @@ public class CommentLikePersistenceAdapter implements CommentLikeRepository {
     @Override
     public Set<Long> findLikedCommentIds(Long videoId, Long userId) {
         return jpaRepository.findLikedCommentIds(videoId, userId);
+    }
+
+    @Override
+    public Map<Long, Long> countByVideoIds(Collection<Long> videoIds) {
+        if (videoIds.isEmpty()) {
+            return Map.of();
+        }
+        return jpaRepository.countByVideoIds(videoIds).stream()
+                .collect(Collectors.toMap(CommentLikeJpaRepository.VideoLikeCount::getVideoId,
+                        CommentLikeJpaRepository.VideoLikeCount::getLikes));
     }
 }

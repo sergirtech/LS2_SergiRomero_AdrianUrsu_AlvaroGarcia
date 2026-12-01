@@ -5,6 +5,7 @@ import com.tecnocampus.LS2.protube_back.application.port.in.EditVideoUseCase;
 import com.tecnocampus.LS2.protube_back.application.port.in.GetVideoUseCase;
 import com.tecnocampus.LS2.protube_back.application.port.in.ListMyVideosUseCase;
 import com.tecnocampus.LS2.protube_back.application.port.in.ListVideosUseCase;
+import com.tecnocampus.LS2.protube_back.application.port.in.RecordViewUseCase;
 import com.tecnocampus.LS2.protube_back.application.port.in.UploadVideoUseCase;
 import com.tecnocampus.LS2.protube_back.application.port.in.UploadVideoUseCase.UploadVideoCommand;
 import com.tecnocampus.LS2.protube_back.domain.exception.VideoStorageException;
@@ -41,16 +42,19 @@ public class VideosController {
     private final UploadVideoUseCase uploadVideoUseCase;
     private final EditVideoUseCase editVideoUseCase;
     private final DeleteVideoUseCase deleteVideoUseCase;
+    private final RecordViewUseCase recordViewUseCase;
 
     public VideosController(ListVideosUseCase listVideosUseCase, GetVideoUseCase getVideoUseCase,
                             ListMyVideosUseCase listMyVideosUseCase, UploadVideoUseCase uploadVideoUseCase,
-                            EditVideoUseCase editVideoUseCase, DeleteVideoUseCase deleteVideoUseCase) {
+                            EditVideoUseCase editVideoUseCase, DeleteVideoUseCase deleteVideoUseCase,
+                            RecordViewUseCase recordViewUseCase) {
         this.listVideosUseCase = listVideosUseCase;
         this.getVideoUseCase = getVideoUseCase;
         this.listMyVideosUseCase = listMyVideosUseCase;
         this.uploadVideoUseCase = uploadVideoUseCase;
         this.editVideoUseCase = editVideoUseCase;
         this.deleteVideoUseCase = deleteVideoUseCase;
+        this.recordViewUseCase = recordViewUseCase;
     }
 
     @GetMapping
@@ -98,6 +102,13 @@ public class VideosController {
                                          @RequestBody VideoUpdateRequest body) {
         return VideoDetailResponse.from(editVideoUseCase.edit(authentication.getName(), id, body.title(),
                 body.description(), body.tags(), body.category()));
+    }
+
+    /** One view of the video (US-11): the watch page sends it when it opens. Public, like watching. */
+    @PostMapping("/{id}/views")
+    public ResponseEntity<Void> recordView(@PathVariable Long id) {
+        recordViewUseCase.recordView(id);
+        return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping("/{id}")

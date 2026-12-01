@@ -5,6 +5,7 @@ import com.tecnocampus.LS2.protube_back.application.port.in.EditVideoUseCase;
 import com.tecnocampus.LS2.protube_back.application.port.in.GetVideoUseCase;
 import com.tecnocampus.LS2.protube_back.application.port.in.ListMyVideosUseCase;
 import com.tecnocampus.LS2.protube_back.application.port.in.ListVideosUseCase;
+import com.tecnocampus.LS2.protube_back.application.port.in.RecordViewUseCase;
 import com.tecnocampus.LS2.protube_back.application.port.in.UploadVideoUseCase;
 import com.tecnocampus.LS2.protube_back.application.port.in.UploadVideoUseCase.UploadVideoCommand;
 import com.tecnocampus.LS2.protube_back.domain.exception.VideoStorageException;
@@ -67,6 +68,9 @@ class VideosControllerTest {
     @Mock
     DeleteVideoUseCase deleteVideoUseCase;
 
+    @Mock
+    RecordViewUseCase recordViewUseCase;
+
     @InjectMocks
     VideosController videosController;
 
@@ -81,6 +85,14 @@ class VideosControllerTest {
         assertEquals("2", response.items().get(0).fileKey());
         assertEquals(5, response.totalItems());
         assertTrue(response.hasNext());
+    }
+
+    @Test
+    void recordViewAnswersNoContent() {
+        ResponseEntity<Void> response = videosController.recordView(3L);
+
+        assertEquals(HttpStatus.NO_CONTENT, response.getStatusCode());
+        verify(recordViewUseCase).recordView(3L);
     }
 
     @Test

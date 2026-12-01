@@ -1,5 +1,6 @@
 package com.tecnocampus.LS2.protube_back.application.port.out;
 
+import java.util.Collection;
 import java.util.Map;
 import java.util.Set;
 
@@ -18,4 +19,7 @@ public interface CommentLikeRepository {
 
     /** Ids of the comments (and replies) of the video that the user likes. */
     Set<Long> findLikedCommentIds(Long videoId, Long userId);
+
+    /** Likes of all the comments (and replies) of each video, by video id; videos without likes are absent (US-11). */
+    Map<Long, Long> countByVideoIds(Collection<Long> videoIds);
 }

@@ -7,7 +7,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
 
 /** Output adapter: implements the {@link VideoRepository} port with Spring Data JPA. */
@@ -45,6 +47,11 @@ public class VideoPersistenceAdapter implements VideoRepository {
     }
 
     @Override
+    public List<Video> findAllByOwner(Long ownerId) {
+        return jpaRepository.findByOwnerIdOrderByIdDesc(ownerId).stream().map(VideoJpaEntity::toDomain).toList();
+    }
+
+    @Override
     public Optional<Video> findByFileKey(String fileKey) {
         return jpaRepository.findByFileKey(fileKey).map(VideoJpaEntity::toDomain);
     }
@@ -57,5 +64,11 @@ public class VideoPersistenceAdapter implements VideoRepository {
     @Override
     public void deleteById(Long id) {
         jpaRepository.deleteById(id);
+    }
+
+    @Override
+    @Transactional
+    public boolean incrementViewCount(Long id) {
+        return jpaRepository.incrementViewCount(id) > 0;
     }
 }

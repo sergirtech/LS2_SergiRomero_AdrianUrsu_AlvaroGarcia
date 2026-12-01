@@ -22,6 +22,7 @@ describe('Sidebar', () => {
     expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/');
     expect(screen.getByRole('link', { name: 'Upload' })).toHaveAttribute('href', '/upload');
     expect(screen.getByRole('link', { name: 'My videos' })).toHaveAttribute('href', '/my-videos');
+    expect(screen.getByRole('link', { name: 'Analytics' })).toHaveAttribute('href', '/analytics');
     expect(screen.getByRole('link', { name: 'History' })).toHaveAttribute('href', '/profile/history');
   });
 

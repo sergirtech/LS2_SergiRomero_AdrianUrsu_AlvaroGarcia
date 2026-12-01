@@ -1233,3 +1233,64 @@ html[data-bs-theme='dark'] .pt-icon-btn:hover img {
     flex-direction: column;
   }
 }
+
+/* Analytics (US-11) */
+.pt-analytics {
+  max-width: 900px;
+  margin: 24px auto;
+}
+
+.pt-analytics-totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin: 0 0 24px;
+}
+
+.pt-analytics-card {
+  padding: 16px;
+  border: 1px solid var(--pt-border);
+  border-radius: 12px;
+  background: var(--pt-surface);
+}
+
+.pt-analytics-card dt {
+  color: var(--pt-muted);
+  font-weight: 500;
+  font-size: 0.9rem;
+}
+
+.pt-analytics-card dd {
+  margin: 4px 0 0;
+  color: var(--pt-text);
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+.pt-analytics-table-wrap {
+  overflow-x: auto;
+}
+
+.pt-analytics-table caption {
+  caption-side: top;
+  color: var(--pt-muted);
+}
+
+.pt-analytics-table th[scope='row'] {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.pt-analytics-table th[scope='row'] a {
+  color: var(--pt-text);
+  text-decoration: none;
+}
+
+.pt-analytics-table th[scope='row'] a:hover {
+  text-decoration: underline;
+}
+
+.pt-analytics-number {
+  text-align: right;
+  white-space: nowrap;
+}

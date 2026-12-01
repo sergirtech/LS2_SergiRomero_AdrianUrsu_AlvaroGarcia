@@ -78,6 +78,22 @@ class VideoServiceTest {
     }
 
     @Test
+    void recordViewAddsOneView() {
+        when(videoRepository.incrementViewCount(3L)).thenReturn(true);
+
+        videoService.recordView(3L);
+
+        verify(videoRepository).incrementViewCount(3L);
+    }
+
+    @Test
+    void recordViewOfAMissingVideoIsNotFound() {
+        when(videoRepository.incrementViewCount(9L)).thenReturn(false);
+
+        assertThrows(VideoNotFoundException.class, () -> videoService.recordView(9L));
+    }
+
+    @Test
     void listVideosClampsNegativePageAndTooBigSize() {
         PageResult<Video> empty = new PageResult<>(List.of(), 0, ListVideosUseCase.MAX_PAGE_SIZE, 0);
         when(videoRepository.findPage(0, ListVideosUseCase.MAX_PAGE_SIZE)).thenReturn(empty);
