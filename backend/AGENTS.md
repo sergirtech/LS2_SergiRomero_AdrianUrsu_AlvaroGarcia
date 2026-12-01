@@ -62,10 +62,8 @@ Hexagonal architecture (ports and adapters, `docs/decisions.md` D20). Dependenci
 Adding a feature: domain model/exception → port(s) → service → adapter(s). A new external dependency (DB, file
 store, mail…) gets an output port in `application/port/out/` and its implementation in `infrastructure/`.
 
-Comments (US-09, US-10): the rules are in the domain `Comment`; a reply is a comment with `parent_id`, one level
-deep (`Comment.reply`). Comments are deleted with their video, replies with their comment and `comment_like` rows
-with their comment or user by the database (`ON DELETE CASCADE`), so don't delete them by hand. `video_id` is mapped
-twice in `CommentJpaEntity`: keep `nullable = false` on both (D24). `Instant` fields of response DTOs need
+Comments (US-09): the rules are in the domain `Comment`; `video_comment` rows are deleted with their video by the
+database (`ON DELETE CASCADE`), so don't delete them by hand. `Instant` fields of response DTOs need
 `@JsonFormat(shape = STRING)`: `@EnableWebMvc` bypasses Boot's Jackson defaults.
 
 Auth-specific rules: passwords are only stored through the `PasswordHasher` port (BCrypt); emails are normalized

@@ -52,22 +52,12 @@ export const videoDetail = (id: number, title: string): VideoDetailDto => ({
   category: null,
 });
 
-export const videoComment = (
-  id: number,
-  text: string,
-  authorName = 'viewer',
-  extra: Partial<CommentDto> = {}
-): CommentDto => ({
+export const videoComment = (id: number, text: string, authorName = 'viewer'): CommentDto => ({
   id,
-  parentId: null,
   authorId: null,
   authorName,
   text,
   createdAt: '2026-01-01T00:00:00Z',
-  likeCount: 0,
-  likedByMe: false,
-  replies: [],
-  ...extra,
 });
 
 export const videoPage = (items: VideoSummaryDto[], hasNext = false, page = 0): VideoPageDto => ({

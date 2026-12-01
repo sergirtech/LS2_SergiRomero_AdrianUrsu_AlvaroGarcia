@@ -5,7 +5,6 @@ import com.tecnocampus.LS2.protube_back.domain.model.Comment;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
-import java.util.Optional;
 
 /** Output adapter: implements the {@link CommentRepository} port with Spring Data JPA. */
 @Component
@@ -20,7 +19,7 @@ public class CommentPersistenceAdapter implements CommentRepository {
 
     @Override
     public Comment save(Comment comment) {
-        return jpaRepository.save(toEntity(comment)).toDomain();
+        return jpaRepository.save(toEntity(comment)).toDomain(comment.videoId());
     }
 
     @Override
@@ -30,14 +29,9 @@ public class CommentPersistenceAdapter implements CommentRepository {
     }
 
     @Override
-    public Optional<Comment> findById(Long id) {
-        return jpaRepository.findById(id).map(CommentJpaEntity::toDomain);
-    }
-
-    @Override
     public List<Comment> findByVideoId(Long videoId) {
         return jpaRepository.findByVideo_IdOrderByCreatedAtDescIdDesc(videoId).stream()
-                .map(CommentJpaEntity::toDomain)
+                .map(entity -> entity.toDomain(videoId))
                 .toList();
     }
 
