@@ -158,3 +158,29 @@ US-03 asks for an avatar, a description and a public profile without edit contro
   `/api/users/{id}/avatar?v={version}`: the browser can cache it for a day and a new avatar still shows at once.
 * The username can't be changed yet: videos and comments store the author's name (D22, D23), so renaming would need
   to update them too.
+* Editing or deleting comments is out of scope. Replies and likes (US-10) came later: see D24.
+
+## D25 — Replies are comments with a parent, likes in their own table (Proposed, US-10)
+A reply is a row of `video_comment` with `parent_id` set, so it has the same rules (1-1000 characters), the same
+author fields and can be liked like any comment. Likes live in `comment_like`, whose primary key is the pair
+(`comment_id`, `user_id`).
+* Replies nest **one level**: `parent_id` always points to a top-level comment. Replying to a reply adds the new
+  reply to the same top-level comment (`Comment.reply`), and the frontend starts the box with `@author ` so it is
+  clear who is answered. Deeper trees would need recursive queries and get unreadable on a phone.
+* Endpoints, all with a session (401 otherwise, 404 for an unknown comment): `POST /api/comments/{id}/replies`
+  (201, the new reply), `PUT /api/comments/{id}/like` and `DELETE /api/comments/{id}/like` (both answer
+  `{likeCount, liked}`). Like and unlike are idempotent, so a double click or a retry can't count twice: the primary
+  key makes a second like impossible in the database itself.
+* `GET /api/videos/{id}/comments` stays public and now returns the top-level comments (newest first), each with
+  `likeCount`, `likedByMe` and its `replies` (oldest first, so a conversation reads top to bottom). `likedByMe` is
+  always false for a visitor. The number of queries doesn't grow with the comments: one each for the comments, the
+  like counts and the viewer's likes of the video.
+* Visitors see the like counts but no Like or Reply buttons (they get the same "Sign in to add a comment" link).
+* Deletes cascade in the database (`ON DELETE CASCADE`): deleting a video deletes its comments, a comment its
+  replies, and a comment or a user their likes. `comment_like` also stores `liked_at`, kept for analytics (US-11).
+* `video_id` is mapped twice in `CommentJpaEntity` (relation + read-only copy); both say `nullable = false`, because
+  Hibernate builds the column from the copy and would otherwise create it nullable. `ddl-auto=update` never tightens
+  an existing column, so a database created with the wrong schema has to be recreated. A test checks it stays
+  `NOT NULL`.
+* The like counts and the replies of the frontend are updated from the backend's answer, not optimistically: if the
+  request fails, nothing changes and the error is shown next to the comment.
