@@ -18,7 +18,8 @@ import java.time.Instant;
 
 /** JPA mapping of the domain {@link Comment}. */
 @Entity
-@Table(name = "video_comment", indexes = @Index(name = "idx_video_comment_video", columnList = "video_id"))
+@Table(name = "video_comment", indexes = {@Index(name = "idx_video_comment_video", columnList = "video_id"),
+        @Index(name = "idx_video_comment_parent", columnList = "parent_id")})
 public class CommentJpaEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -29,6 +30,24 @@ public class CommentJpaEntity {
     @JoinColumn(name = "video_id", nullable = false)
     @OnDelete(action = OnDeleteAction.CASCADE)
     private VideoJpaEntity video;
+
+    // Read-only copy of the foreign key, so a comment knows its video without loading it. Also set in fromDomain:
+    // Hibernate does not refresh it after an insert, and a comment found again in the same persistence context
+    // would have it null. nullable = false is repeated here because Hibernate takes the column definition from
+    // this field: without it, video_id would be created nullable.
+    @Column(name = "video_id", nullable = false, insertable = false, updatable = false)
+    private Long videoId;
+
+    /** Top-level comment this reply belongs to (US-10); null for a top-level comment. */
+    @Column(name = "parent_id")
+    private Long parentId;
+
+    // Only declares the foreign key: the database deletes the replies together with their comment. Read-only,
+    // parentId is the value that gets written.
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "parent_id", insertable = false, updatable = false)
+    @OnDelete(action = OnDeleteAction.CASCADE)
+    private CommentJpaEntity parent;
 
     /** app_user id of the author; null for comments imported from the videoGrabber. */
     private Long authorId;
@@ -50,6 +69,8 @@ public class CommentJpaEntity {
         CommentJpaEntity entity = new CommentJpaEntity();
         entity.id = comment.id();
         entity.video = video;
+        entity.videoId = comment.videoId();
+        entity.parentId = comment.parentId();
         entity.authorId = comment.authorId();
         entity.authorName = comment.authorName();
         entity.text = comment.text();
@@ -57,7 +78,7 @@ public class CommentJpaEntity {
         return entity;
     }
 
-    Comment toDomain(Long videoId) {
-        return new Comment(id, videoId, authorId, authorName, text, createdAt);
+    Comment toDomain() {
+        return new Comment(id, videoId, parentId, authorId, authorName, text, createdAt);
     }
 }

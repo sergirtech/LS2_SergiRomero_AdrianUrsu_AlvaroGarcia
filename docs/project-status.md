@@ -37,7 +37,7 @@ Known follow-ups:
 * In prod (SPA inside the jar) a reload on `/login` or `/register` probably returns 404, because the backend
   doesn't forward those routes to `index.html`. Confirmed when running in Docker. Fix in a deployment PR.
 
-## Epic 3 — Video catalog (US-04) · branch `feature/video-catalog` · in progress
+## Epic 3 — Video catalog (US-04) · on `main` (arrived with #8)
 
 Prompt: [`prompts/04-video-catalog.md`](../prompts/04-video-catalog.md). Decision: D21 in
 [`decisions.md`](decisions.md).
@@ -54,14 +54,14 @@ Prompt: [`prompts/04-video-catalog.md`](../prompts/04-video-catalog.md). Decisio
 | F3   | Frontend tests (`testUtils/mockApi` answers by URL; 81 tests)                            | done   |
 | F4   | `Sidebar` fix: every item is a real link with the active state of the current page; Upload (`/upload`) and My videos (`/my-videos`) show a `ComingSoonPage`, History goes to the existing `/profile/history` placeholder | done |
 | C1   | Manual check: 60 grabber videos, load more until the end, open a video from page 3, `prod` restart without duplicates | next |
-| C2   | Prompt approved, PR reviewed, squash merge                                               | pending |
+| C2   | Prompt approved, PR reviewed, squash merge                                               | done (#8) |
 
 Known limits, left for later stories:
 * ~~Search filters only the pages already loaded~~: done on the backend in US-08 (Epic 5).
 * `WatchPage` shows title and channel; description, category and tags arrived with US-06/07.
 * Profile lists use a fixed sample of 5 videos stored in `localStorage` (US-03).
 
-## Epic 4 — Video upload and management (US-06, US-07) · branch `feature/video-upload` · in progress
+## Epic 4 — Video upload and management (US-06, US-07) · merged to `main` (#9)
 
 Prompt: [`prompts/10-video-upload-management.md`](../prompts/10-video-upload-management.md). Decision: D22 in
 [`decisions.md`](decisions.md). Ported from the `US_division` branch onto the catalog model of `main` (D21).
@@ -79,7 +79,7 @@ Prompt: [`prompts/10-video-upload-management.md`](../prompts/10-video-upload-man
 | F4   | Frontend tests (99 tests, coverage thresholds met)                                       | done   |
 | C1   | Manual API check on a running backend (Tomcat): 37 MB upload, `/media` playback with range requests, owner edit, 403 for another user, fake MP4 400, 105 MB file 413, delete removes the file | done |
 | C2   | Manual check of the pages in the browser (upload form, My videos, Edit video link)        | next   |
-| C3   | Prompt approved, PR reviewed, squash merge                                               | pending |
+| C3   | Prompt approved, PR reviewed, squash merge                                               | done (#9) |
 
 Known limits:
 * Uploads have no thumbnail, duration or resolution (no ffmpeg in the backend yet).
@@ -87,28 +87,7 @@ Known limits:
 * Deleting a video will also have to delete its playlist entries when that branch is merged (comments: done, D23).
 * After a login triggered by `/upload`, the user lands on `/`, not back on `/upload`.
 
-## Epic 5 — Search (US-08) · branch `feature/video-search` · in progress
-
-Prompt: [`prompts/13-video-search.md`](../prompts/13-video-search.md). Decision: D25 in [`decisions.md`](decisions.md).
-
-| Step | Task                                                                                     | Status |
-|------|------------------------------------------------------------------------------------------|--------|
-| B1   | Domain `SearchQuery` (normalize, max 8 words / 100 characters, blank = no search)        | done   |
-| B2   | `SearchVideosUseCase`, `VideoService.searchVideos` (blank query = catalog), `VideoRepository.search` | done |
-| B3   | `VideoSearchQuery`: JPQL, every word must match, weighted score, ties by views then id, LIKE wildcards escaped | done |
-| B4   | `GET /api/videos?q=&page=&size=` (public)                                                | done   |
-| B5   | Backend tests: ranking, pagination, wildcards, odd input over HTTP (175 tests, JaCoCo met) | done  |
-| F1   | Home asks the backend (`fetchVideoPage` with `q`, 300 ms debounce), empty-state message, search from any page goes to `/` | done |
-| F2   | Frontend tests (112 tests, coverage thresholds met)                                      | done   |
-| C1   | Manual check on a copy of the PostgreSQL data (61 videos): "music" 49, "official video" 36 with the phrase first, "%" literal, no match 0, blank = 61 | done |
-| C2   | Manual check of the pages in the browser                                                 | next   |
-| C3   | Prompt approved, PR reviewed, squash merge                                               | pending |
-
-Known limits:
-* Substring search: no typo tolerance or plurals ("song" finds "songs", "songs" doesn't find "song"). See D25.
-* The query is not in the URL yet, so a search can't be shared or kept on reload.
-
-## Epic 6 — Comments (US-09) · branch `feature/video-comment` · in progress
+## Epic 6 — Comments (US-09) · merged to `main` (#12)
 
 Prompt: [`prompts/11-video-comments.md`](../prompts/11-video-comments.md). Decision: D23 in
 [`decisions.md`](decisions.md). Idea taken from the `US_division` branch, adapted to the model of `main` (D21, D22).
@@ -123,18 +102,42 @@ Prompt: [`prompts/11-video-comments.md`](../prompts/11-video-comments.md). Decis
 | F2   | `CommentsSection` in `WatchPage`: list, form, errors, sign-in prompt                     | done   |
 | F3   | Frontend tests (109 tests, coverage thresholds met)                                      | done   |
 | C1   | Check in the browser on `docker compose` (PostgreSQL): visitor prompt, comment after registering and after logging in, expired session, comments kept after a backend restart | done |
-| C2   | Prompt approved, PR reviewed, squash merge                                               | pending |
+| C2   | Prompt approved, PR reviewed, squash merge                                               | done (#12) |
 
 Known limits:
 * Comments have no date in the UI and the list is not paginated.
 * After a login from the comment prompt, the user lands on `/`, not back on the video (same as `/upload`).
+
+## Epic 6 — Replies and likes (US-10) · branch `feature/comment-replies-likes` · in progress
+
+Prompt: [`prompts/12-comment-replies-likes.md`](../prompts/12-comment-replies-likes.md). Decision: D24 in
+[`decisions.md`](decisions.md). Built on the US-09 comments (D23).
+
+| Step | Task                                                                                     | Status |
+|------|------------------------------------------------------------------------------------------|--------|
+| B1   | Domain: `Comment` with `parentId` and `Comment.reply` (one level), `CommentThread`, `LikeState`, `CommentNotFoundException` | done |
+| B2   | Ports `ReplyToCommentUseCase`, `LikeCommentUseCase`, `CommentLikeRepository`; `ListCommentsUseCase` knows the viewer; `CommentService` builds the threads | done |
+| B3   | `video_comment.parent_id` (replies deleted with their comment), `comment_like` table (pair as primary key, deleted with its comment or user) | done |
+| B4   | `POST /api/comments/{id}/replies`, `PUT` / `DELETE /api/comments/{id}/like` (session); `GET` comments returns likes, `likedByMe` and replies; 400/401/404 | done |
+| B5   | Backend tests (188 tests, JaCoCo met), including `video_id` staying `NOT NULL`             | done   |
+| F1   | `videosApi.ts`: `replyToComment`, `setCommentLike`; `useComments` `reply` and `like`      | done   |
+| F2   | `CommentsSection`: Like and Reply buttons for signed-in users, count only for visitors, replies behind a toggle, `@author ` prefill when replying to a reply | done |
+| F3   | Frontend tests (119 tests, coverage thresholds met)                                      | done   |
+| C1   | API check on `docker compose` with a fresh PostgreSQL database: two users and a visitor, idempotent likes, 401/404/400, replies and likes kept after a restart | done |
+| C2   | Manual check of the UI in the browser on `docker compose` (Like, Reply, replies toggle, visitor view) | done |
+| C3   | Prompt approved, PR reviewed, squash merge                                               | pending |
+
+Known limits:
+* Upgrading an existing US-09 PostgreSQL database was not tested (`ddl-auto=update` adds `parent_id` and
+  `comment_like`).
+* Comments and replies can't be edited or deleted, and the list is still not paginated.
 
 ## Other epics
 
 Done on `main`: base profile page (#6, frontend only: profile data and lists live in `localStorage`, no profile API
 yet), PostgreSQL setup for `prod` (#5).
 
-Not started: profile API (US-03), replies and likes (US-10), analytics (US-11), E2E tests
+Not started: profile API (US-03), search on the backend (US-08), analytics (US-11), E2E tests
 (NFR-02), full `docker compose` delivery (NFR-03).
 
 ## Refactor — hexagonal architecture · merged to `main` (#4)

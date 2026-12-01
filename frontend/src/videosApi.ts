@@ -30,13 +30,27 @@ export interface VideoPageDto {
   hasNext: boolean;
 }
 
-/** Comment on a video (US-09); authorId is null when it was imported from the videoGrabber. */
+/**
+ * Comment on a video (US-09) or reply to one (US-10). authorId is null when it was imported from the videoGrabber,
+ * parentId is null for a top-level comment, likedByMe is always false for visitors, and replies (oldest first) is
+ * always empty for a reply: replies only nest one level.
+ */
 export interface CommentDto {
   id: number;
+  parentId: number | null;
   authorId: number | null;
   authorName: string;
   text: string;
   createdAt: string;
+  likeCount: number;
+  likedByMe: boolean;
+  replies: CommentDto[];
+}
+
+/** Likes of a comment after liking or unliking it (US-10). */
+export interface LikeDto {
+  likeCount: number;
+  liked: boolean;
 }
 
 /** What the owner can set on a video (US-06, US-07). */
@@ -71,6 +85,7 @@ export class VideoApiError extends Error {
 }
 
 const videosUrl = () => `${getEnv().API_BASE_URL}/videos`;
+const commentsUrl = () => `${getEnv().API_BASE_URL}/comments`;
 
 export const toVideo = (dto: VideoSummaryDto): Video => ({
   id: String(dto.id),
@@ -191,4 +206,26 @@ export async function addComment(videoId: number, text: string): Promise<Comment
     throw await failure(response, 'Could not add the comment');
   }
   return (await response.json()) as CommentDto;
+}
+
+/** Replying to a reply adds the new reply to the same top-level comment (the backend sets parentId). */
+export async function replyToComment(commentId: number, text: string): Promise<CommentDto> {
+  const response = await send(`${commentsUrl()}/${commentId}/replies`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text }),
+  });
+  if (!response.ok) {
+    throw await failure(response, 'Could not add the reply');
+  }
+  return (await response.json()) as CommentDto;
+}
+
+/** Likes (PUT) or unlikes (DELETE) a comment or reply; both can be repeated safely. */
+export async function setCommentLike(commentId: number, like: boolean): Promise<LikeDto> {
+  const response = await send(`${commentsUrl()}/${commentId}/like`, { method: like ? 'PUT' : 'DELETE' });
+  if (!response.ok) {
+    throw await failure(response, like ? 'Could not like the comment' : 'Could not remove the like');
+  }
+  return (await response.json()) as LikeDto;
 }

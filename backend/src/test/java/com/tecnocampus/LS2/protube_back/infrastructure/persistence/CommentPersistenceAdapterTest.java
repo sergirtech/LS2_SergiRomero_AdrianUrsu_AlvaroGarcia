@@ -41,7 +41,7 @@ class CommentPersistenceAdapterTest {
     }
 
     private Comment written(Long videoId, String text, long second) {
-        return new Comment(null, videoId, 7L, "ana", text, Instant.ofEpochSecond(second));
+        return new Comment(null, videoId, null, 7L, "ana", text, Instant.ofEpochSecond(second));
     }
 
     @Test
@@ -62,6 +62,42 @@ class CommentPersistenceAdapterTest {
 
         assertEquals(List.of("new, saved later", "new", "middle", "old"),
                 commentRepository.findByVideoId(video.id()).stream().map(Comment::text).toList());
+    }
+
+    @Test
+    void findsACommentById() {
+        Comment saved = commentRepository.save(written(video.id(), "Hi", 10));
+        entityManager.flush();
+        entityManager.clear();
+
+        assertEquals(saved, commentRepository.findById(saved.id()).orElseThrow());
+        assertTrue(commentRepository.findById(saved.id() + 1000).isEmpty());
+    }
+
+    @Test
+    void savesAReplyWithItsParent() {
+        Comment parent = commentRepository.save(written(video.id(), "Question?", 10));
+        Comment reply = commentRepository.save(
+                new Comment(null, video.id(), parent.id(), 8L, "bob", "Answer", Instant.ofEpochSecond(20)));
+        entityManager.flush();
+        entityManager.clear();
+
+        assertEquals(parent.id(), commentRepository.findById(reply.id()).orElseThrow().parentId());
+        assertEquals(List.of(reply, parent), commentRepository.findByVideoId(video.id()));
+    }
+
+    @Test
+    void deletingAVideoDeletesItsReplies() {
+        Comment parent = commentRepository.save(written(video.id(), "Question?", 10));
+        commentRepository.save(new Comment(null, video.id(), parent.id(), 8L, "bob", "Answer", Instant.EPOCH));
+        entityManager.flush();
+        entityManager.clear();
+
+        videoRepository.deleteById(video.id());
+        entityManager.flush();
+        entityManager.clear();
+
+        assertEquals(List.of(), commentRepository.findByVideoId(video.id()));
     }
 
     @Test
@@ -86,6 +122,17 @@ class CommentPersistenceAdapterTest {
 
         assertEquals(List.of(), commentRepository.findByVideoId(video.id()));
         assertEquals(1, commentRepository.findByVideoId(otherVideo.id()).size());
+    }
+
+    @Test
+    void everyCommentBelongsToAVideo() {
+        // video_id is mapped twice (relation + read-only copy); the schema must keep it NOT NULL.
+        Object nullable = entityManager.getEntityManager().createNativeQuery("""
+                select is_nullable from information_schema.columns
+                where lower(table_name) = 'video_comment' and lower(column_name) = 'video_id'""")
+                .getSingleResult();
+
+        assertEquals("NO", nullable);
     }
 
     @Test
