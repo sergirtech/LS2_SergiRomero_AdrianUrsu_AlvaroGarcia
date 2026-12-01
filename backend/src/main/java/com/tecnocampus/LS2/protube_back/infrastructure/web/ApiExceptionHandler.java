@@ -1,6 +1,5 @@
 package com.tecnocampus.LS2.protube_back.infrastructure.web;
 
-import com.tecnocampus.LS2.protube_back.domain.exception.CommentNotFoundException;
 import com.tecnocampus.LS2.protube_back.domain.exception.InvalidCommentException;
 import com.tecnocampus.LS2.protube_back.domain.exception.InvalidVideoException;
 import com.tecnocampus.LS2.protube_back.domain.exception.UserAlreadyExistsException;
@@ -40,8 +39,8 @@ public class ApiExceptionHandler {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("message", ex.getMessage()));
     }
 
-    @ExceptionHandler({VideoNotFoundException.class, CommentNotFoundException.class})
-    public ResponseEntity<Map<String, Object>> handleNotFound(RuntimeException ex) {
+    @ExceptionHandler(VideoNotFoundException.class)
+    public ResponseEntity<Map<String, Object>> handleVideoNotFound(VideoNotFoundException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("message", ex.getMessage()));
     }
 
