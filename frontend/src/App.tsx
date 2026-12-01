@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Route, Routes, useNavigate } from 'react-router';
 import './App.css';
 import { useAuth } from './useAuth';
@@ -15,6 +15,8 @@ import type { Video } from './components/VideoCard';
 import { PROFILE_STATS_CHANGE_EVENT, type ProfileStats, type ProfileStatsChange } from './profileStats';
 import { useProfileLists } from './useProfileLists';
 import { useVideos } from './useVideos';
+import { useDebouncedValue } from './useDebouncedValue';
+import { fetchVideoPage } from './videosApi';
 
 // Fixed sample for the profile lists until US-03 reads the catalog from the API.
 // ids are the database ids the import gives to files 0-4 on a fresh database.
@@ -101,6 +103,7 @@ function App() {
       <Navbar
         query={query}
         onQueryChange={setQuery}
+        onSearch={() => navigate('/')}
         onToggleSidebar={() => setSidebarOpen((open) => !open)}
         user={user}
         authReady={status === 'ready'}
@@ -143,17 +146,28 @@ function App() {
   );
 }
 
+/** Home page: the catalog, or the search results of the navbar query (US-08). */
 function ContentApp({ query }: { query: string }) {
-  const { videos, status, error, hasNext, loadMore, retry } = useVideos();
-  const normalizedQuery = query.trim().toLowerCase();
-  // Temporary: filters only the loaded pages. US-08 moves search to the backend.
-  const filtered = videos.filter((video) => `${video.title} ${video.channel}`.toLowerCase().includes(normalizedQuery));
+  // The backend searches the whole catalog; waiting until the user stops typing avoids a request per key.
+  const search = useDebouncedValue(query.trim());
+  // Keyed by the search: a new one starts again from page 0.
+  return <CatalogResults key={search} search={search} />;
+}
+
+function CatalogResults({ search }: { search: string }) {
+  const fetchPage = useCallback((page: number, signal: AbortSignal) => fetchVideoPage(page, signal, search), [search]);
+  const { videos, status, error, hasNext, loadMore, retry } = useVideos(fetchPage);
 
   return (
     <>
-      <h2 className="pt-section-title">{query ? `Results for "${query}"` : 'Recommended'}</h2>
+      <h2 className="pt-section-title">{search ? `Results for "${search}"` : 'Recommended'}</h2>
       {status === 'loading' && videos.length === 0 && <VideoGridSkeleton />}
-      {(status === 'ready' || videos.length > 0) && <VideoGrid videos={filtered} />}
+      {status === 'ready' && videos.length === 0 && (
+        <p className="pt-empty" role="status">
+          {search ? `No videos match "${search}". Try other words.` : 'There are no videos yet.'}
+        </p>
+      )}
+      {videos.length > 0 && <VideoGrid videos={videos} />}
       {status === 'error' && (
         <div className="pt-error" role="alert">
           <p>{error}</p>

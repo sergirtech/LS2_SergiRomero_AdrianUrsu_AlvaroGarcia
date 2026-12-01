@@ -5,6 +5,7 @@ import com.tecnocampus.LS2.protube_back.application.port.in.EditVideoUseCase;
 import com.tecnocampus.LS2.protube_back.application.port.in.GetVideoUseCase;
 import com.tecnocampus.LS2.protube_back.application.port.in.ListMyVideosUseCase;
 import com.tecnocampus.LS2.protube_back.application.port.in.ListVideosUseCase;
+import com.tecnocampus.LS2.protube_back.application.port.in.SearchVideosUseCase;
 import com.tecnocampus.LS2.protube_back.application.port.in.UploadVideoUseCase;
 import com.tecnocampus.LS2.protube_back.application.port.in.UploadVideoUseCase.UploadVideoCommand;
 import com.tecnocampus.LS2.protube_back.domain.exception.VideoStorageException;
@@ -53,6 +54,9 @@ class VideosControllerTest {
     ListVideosUseCase listVideosUseCase;
 
     @Mock
+    SearchVideosUseCase searchVideosUseCase;
+
+    @Mock
     GetVideoUseCase getVideoUseCase;
 
     @Mock
@@ -75,12 +79,23 @@ class VideosControllerTest {
         when(listVideosUseCase.listVideos(1, 2))
                 .thenReturn(new PageResult<>(List.of(video(3L, "2"), video(4L, "3")), 1, 2, 5));
 
-        VideoPageResponse response = videosController.listVideos(1, 2);
+        VideoPageResponse response = videosController.listVideos(null, 1, 2);
 
         assertEquals(List.of(3L, 4L), response.items().stream().map(VideoSummaryResponse::id).toList());
         assertEquals("2", response.items().get(0).fileKey());
         assertEquals(5, response.totalItems());
         assertTrue(response.hasNext());
+    }
+
+    @Test
+    void listVideosWithQuerySearches() {
+        when(searchVideosUseCase.searchVideos("rock", 0, 12))
+                .thenReturn(new PageResult<>(List.of(video(5L, "5")), 0, 12, 1));
+
+        VideoPageResponse response = videosController.listVideos("rock", 0, 12);
+
+        assertEquals(List.of(5L), response.items().stream().map(VideoSummaryResponse::id).toList());
+        verify(listVideosUseCase, org.mockito.Mockito.never()).listVideos(any(Integer.class), any(Integer.class));
     }
 
     @Test

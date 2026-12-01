@@ -9,6 +9,8 @@ import type { User } from '../useAuth';
 interface Props {
   query: string;
   onQueryChange: (query: string) => void;
+  /** Submitting the search box: shows the results page (US-08). */
+  onSearch?: () => void;
   onToggleSidebar: () => void;
   user: User | null;
   authReady: boolean;
@@ -22,6 +24,7 @@ type ActivePanel = 'account' | 'settings' | null;
 const Navbar = ({
   query,
   onQueryChange,
+  onSearch,
   onToggleSidebar,
   user,
   authReady,
@@ -47,7 +50,14 @@ const Navbar = ({
         </Link>
       </div>
 
-      <form className="pt-search" role="search" onSubmit={(event) => event.preventDefault()}>
+      <form
+        className="pt-search"
+        role="search"
+        onSubmit={(event) => {
+          event.preventDefault();
+          onSearch?.();
+        }}
+      >
         <input
           type="search"
           className="form-control"

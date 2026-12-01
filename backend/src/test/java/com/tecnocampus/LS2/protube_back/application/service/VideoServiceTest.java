@@ -13,6 +13,7 @@ import com.tecnocampus.LS2.protube_back.domain.exception.VideoAccessDeniedExcept
 import com.tecnocampus.LS2.protube_back.domain.exception.VideoNotFoundException;
 import com.tecnocampus.LS2.protube_back.domain.exception.VideoStorageException;
 import com.tecnocampus.LS2.protube_back.domain.model.PageResult;
+import com.tecnocampus.LS2.protube_back.domain.model.SearchQuery;
 import com.tecnocampus.LS2.protube_back.domain.model.User;
 import com.tecnocampus.LS2.protube_back.domain.model.Video;
 import org.junit.jupiter.api.Test;
@@ -37,6 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
@@ -91,6 +93,24 @@ class VideoServiceTest {
         when(videoRepository.findPage(2, 1)).thenReturn(empty);
 
         assertSame(empty, videoService.listVideos(2, 0));
+    }
+
+    @Test
+    void searchVideosNormalizesTheQueryAndClampsThePage() {
+        PageResult<Video> found = new PageResult<>(List.of(video(1L, "1")), 0, ListVideosUseCase.MAX_PAGE_SIZE, 1);
+        when(videoRepository.search(SearchQuery.of("rock live"), 0, ListVideosUseCase.MAX_PAGE_SIZE)).thenReturn(found);
+
+        assertSame(found, videoService.searchVideos("  Rock   LIVE ", -1, 1000));
+    }
+
+    @Test
+    void blankSearchShowsTheCatalog() {
+        PageResult<Video> catalog = new PageResult<>(List.of(video(1L, "1")), 0, 12, 1);
+        when(videoRepository.findPage(0, 12)).thenReturn(catalog);
+
+        assertSame(catalog, videoService.searchVideos("   ", 0, 12));
+        assertSame(catalog, videoService.searchVideos(null, 0, 12));
+        verify(videoRepository, never()).search(any(), anyInt(), anyInt());
     }
 
     @Test

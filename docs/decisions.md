@@ -141,3 +141,19 @@ visitor sees "Sign in to add a comment" instead of the form.
   usernames become editable, old comments keep the old name.
 * The list is not paginated: the video with most comments has 14 today.
 * Replies and likes (US-10), and editing or deleting comments, are out of scope.
+
+## D25 — Search in the database with a weighted LIKE score (Proposed, US-08)
+US-08 asks for matches in title, description, etc., ranked by relevance, and lets the team choose the empty query.
+* `GET /api/videos?q=` searches the whole catalog in the database (before, the browser only filtered the pages it had
+  loaded). Without `q` it is the catalog as before.
+* A video matches when **every word** of the query appears in its title, description, author, category or tags
+  (case-insensitive, substring). The score adds 5 per word in the title, 3 in a tag, 2 in the category or author and
+  1 in the description, plus 10 when the whole query is in the title and 20 when it is the exact title. Ties go to
+  the most viewed video, then by id, so pages don't repeat or skip videos.
+* Plain JPQL with `LIKE`, so it runs the same on H2 and PostgreSQL. PostgreSQL full-text search (`tsvector`) would
+  rank better and handle plurals, but it doesn't run on H2 and needs language settings; with ~60 videos a full scan
+  is fast enough. If the catalog grows, that is the next step.
+* Empty query (team decision): it shows the whole catalog, never an error. The query is normalized in the domain
+  (`SearchQuery`): lower case, duplicate words removed, at most 8 words and 100 characters (longer ones are cut, not
+  rejected). `%`, `_` and `!` are searched literally.
+* The frontend waits 300 ms after the last key before asking, and a new search starts again from page 1.
