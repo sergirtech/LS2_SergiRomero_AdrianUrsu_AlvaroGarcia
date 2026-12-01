@@ -31,12 +31,12 @@ Hexagonal architecture (ports and adapters), see `decisions.md` D20:
 
 | Hexagon part        | Package                        | Contents today                                                         |
 |---------------------|--------------------------------|------------------------------------------------------------------------|
-| Domain              | `domain/model`, `domain/exception` | `User` (plain Java, immutable, `normalizeEmail`), `Video` (record: owner, tags and category too; `isOwnedBy`, `withMetadata`), `VideoMetadata` (normalizes and validates what an owner can edit), `PageResult<T>`, `Comment` (trims and validates the text), `InvalidCommentException`, `UserAlreadyExistsException`, `UserNotFoundException`, `VideoNotFoundException`, `InvalidVideoException`, `VideoAccessDeniedException`, `VideoStorageException` |
-| Input ports         | `application/port/in`          | `RegisterUserUseCase`, `FindUserUseCase`, `ListVideosUseCase`, `GetVideoUseCase`, `ImportVideosUseCase`, `UploadVideoUseCase`, `EditVideoUseCase`, `DeleteVideoUseCase`, `ListMyVideosUseCase`, `ListCommentsUseCase`, `AddCommentUseCase`, `ImportCommentsUseCase` |
-| Output ports        | `application/port/out`         | `UserRepository`, `PasswordHasher`, `VideoRepository`, `VideoMetadataSource`, `VideoFileStore`, `CommentRepository`, `CommentSource` |
-| Use cases           | `application/service`          | `AuthService` (register, `getByEmail`), `VideoService` (paginated list with clamped page/size, get by id, idempotent import from the store; upload with MP4 checks, owner-only edit and delete, the owner's videos), `CommentService` (list, add, idempotent import of the store comments) |
-| Web adapter         | `infrastructure/web`           | `AuthController` (`/api/auth/register`, `/login`, `/me`), `ApiExceptionHandler` (400/401/404/409 JSON), DTOs in `dto/`, `VideosController` (`GET /api/videos?page=&size=` → `VideoPageResponse`, `GET /api/videos/{id}` → `VideoDetailResponse` or 404, `GET /mine`, multipart `POST`, `PUT /{id}`, `DELETE /{id}`; 400/403/413/500 JSON from `ApiExceptionHandler`), `CommentsController` (`GET` public and `POST` with session at `/api/videos/{id}/comments`), `TestController` (`/api/hello`), `IndexController` (Thymeleaf leftovers) |
-| Persistence adapter | `infrastructure/persistence`   | `UserJpaEntity` → table `app_user` (`id`, unique `email`, unique `username`, `password_hash`), `UserJpaRepository` (Spring Data, package-private), `UserPersistenceAdapter`; `VideoJpaEntity` → table `video` (`id`, unique `file_key`, metadata), `VideoJpaRepository`, `VideoPersistenceAdapter` (catalog pages ordered by `id`, an owner's pages newest first); `owner_id`, `category` and the `video_tag` table; `CommentJpaEntity` → table `video_comment` (deleted with its video by the database), `CommentJpaRepository`, `CommentPersistenceAdapter` |
+| Domain              | `domain/model`, `domain/exception` | `User` (plain Java, immutable, `normalizeEmail`), `Video` (record: owner, tags and category too; `isOwnedBy`, `withMetadata`), `VideoMetadata` (normalizes and validates what an owner can edit), `PageResult<T>`, `Comment` (trims and validates the text; `reply` keeps replies one level deep), `CommentThread` (a comment with its likes, `likedByMe` and replies), `LikeState`, `InvalidCommentException`, `CommentNotFoundException`, `UserAlreadyExistsException`, `UserNotFoundException`, `VideoNotFoundException`, `InvalidVideoException`, `VideoAccessDeniedException`, `VideoStorageException` |
+| Input ports         | `application/port/in`          | `RegisterUserUseCase`, `FindUserUseCase`, `ListVideosUseCase`, `GetVideoUseCase`, `ImportVideosUseCase`, `UploadVideoUseCase`, `EditVideoUseCase`, `DeleteVideoUseCase`, `ListMyVideosUseCase`, `ListCommentsUseCase`, `AddCommentUseCase`, `ReplyToCommentUseCase`, `LikeCommentUseCase`, `ImportCommentsUseCase` |
+| Output ports        | `application/port/out`         | `UserRepository`, `PasswordHasher`, `VideoRepository`, `VideoMetadataSource`, `VideoFileStore`, `CommentRepository`, `CommentLikeRepository`, `CommentSource` |
+| Use cases           | `application/service`          | `AuthService` (register, `getByEmail`), `VideoService` (paginated list with clamped page/size, get by id, idempotent import from the store; upload with MP4 checks, owner-only edit and delete, the owner's videos), `CommentService` (list as threads with likes for the viewer, add, reply, idempotent like/unlike, idempotent import of the store comments) |
+| Web adapter         | `infrastructure/web`           | `AuthController` (`/api/auth/register`, `/login`, `/me`), `ApiExceptionHandler` (400/401/404/409 JSON), DTOs in `dto/`, `VideosController` (`GET /api/videos?page=&size=` → `VideoPageResponse`, `GET /api/videos/{id}` → `VideoDetailResponse` or 404, `GET /mine`, multipart `POST`, `PUT /{id}`, `DELETE /{id}`; 400/403/413/500 JSON from `ApiExceptionHandler`), `CommentsController` (`GET` public and `POST` with session at `/api/videos/{id}/comments`; with session `POST /api/comments/{id}/replies`, `PUT` / `DELETE /api/comments/{id}/like` → `LikeResponse`), `TestController` (`/api/hello`), `IndexController` (Thymeleaf leftovers) |
+| Persistence adapter | `infrastructure/persistence`   | `UserJpaEntity` → table `app_user` (`id`, unique `email`, unique `username`, `password_hash`), `UserJpaRepository` (Spring Data, package-private), `UserPersistenceAdapter`; `VideoJpaEntity` → table `video` (`id`, unique `file_key`, metadata), `VideoJpaRepository`, `VideoPersistenceAdapter` (catalog pages ordered by `id`, an owner's pages newest first); `owner_id`, `category` and the `video_tag` table; `CommentJpaEntity` → table `video_comment` (deleted with its video by the database; `parent_id` for replies, deleted with their comment), `CommentJpaRepository`, `CommentPersistenceAdapter`; `CommentLikeJpaEntity` → table `comment_like` (primary key `comment_id` + `user_id`, deleted with its comment or user), `CommentLikeJpaRepository`, `CommentLikePersistenceAdapter` |
 | Security adapters   | `infrastructure/security`      | `BCryptPasswordHasher`, `AppUserDetailsService` (Spring Security user loading via `FindUserUseCase`) |
 | Store adapter       | `infrastructure/store`         | `JsonVideoMetadataSource`: reads the videoGrabber `{fileKey}.json` files of `pro_tube.store.dir`, skips invalid ones and those without `.mp4`; `FileSystemVideoFileStore`: writes uploads as `{fileKey}.mp4` (temporary `.part` file renamed at the end) and deletes a video's files; `JsonCommentSource`: reads the comments of the `{fileKey}.json` files |
 | Configuration       | `infrastructure/config`        | `MvcConfig` (`/media/**`, CORS), `SecurityConfig` (filter chain: public routes, 401, logout; BCrypt `PasswordEncoder`; `AuthenticationManager`) |
@@ -59,9 +59,11 @@ Startup: `AppStartupRunner` calls `ImportVideosUseCase` and then `ImportComments
 * Catalog (US-04): `videosApi.ts` (`fetchVideoPage`, `fetchVideo`, DTO types) and `useVideos` (pages of 12, `loadMore`,
   `retry`). The home shows a skeleton, then the grid and a "Load more" button; `WatchPage` loads `GET /api/videos/{id}`
   and builds the `/media/{fileKey}.mp4|.webp` URLs from the `fileKey`.
-* Comments (US-09): `CommentsSection`, inside `WatchPage`, lists them and has the form (or a link to `/login` for
-  visitors); `useComments` calls `fetchComments` / `addComment` of `videosApi.ts`. If saving fails, the error is shown
-  and the text is kept.
+* Comments (US-09, US-10): `CommentsSection`, inside `WatchPage`, lists them and has the form (or a link to `/login`
+  for visitors); `useComments` calls `fetchComments` / `addComment` / `replyToComment` / `setCommentLike` of
+  `videosApi.ts`. Signed-in users get Like and Reply buttons, visitors only see the like count; replies are behind a
+  toggle under their top-level comment. Likes and replies are shown from the backend's answer (not optimistic); if
+  saving fails, the error is shown and the text is kept.
 * Upload and management (US-06, US-07): `videosApi.ts` also has `uploadVideo` (multipart), `updateVideo`, `deleteVideo`
   and `fetchMyVideoPage`, all with `credentials: 'include'`, throwing `VideoApiError` with the backend message.
   `UploadPage` and `MyVideosPage` send visitors to `/login`; both use `VideoMetadataFields` (title, description,
@@ -74,7 +76,7 @@ Startup: `AppStartupRunner` calls `ImportVideosUseCase` and then `ImportComments
   (F3, F4). `App` reads `useAuth` and passes the user and sign out to `Navbar`, which shows the username and
   "Sign out" when signed in (F5).
 
-## Authentication flow (target design, Epic 1 — in progress)
+## Authentication flow (Epic 1, merged in #2)
 
 ```
 RegisterPage / LoginPage ──► useAuth (fetch, credentials: 'include')
@@ -86,4 +88,4 @@ RegisterPage / LoginPage ──► useAuth (fetch, credentials: 'include')
 Errors (ApiExceptionHandler): 400 {message, errors{field: msg}} · 409 {message} · 401 {message}
 ```
 
-Only the parts listed in the backend table above exist today; see [`project-status.md`](project-status.md).
+US-09 and US-10 use the same session: writing comments, replying and liking need it (401 otherwise).
