@@ -12,4 +12,6 @@ public interface VideoJpaRepository extends JpaRepository<VideoJpaEntity, Long> 
     boolean existsByFileKey(String fileKey);
 
     Page<VideoJpaEntity> findByOwnerId(Long ownerId, Pageable pageable);
+
+    long countByOwnerId(Long ownerId);
 }
