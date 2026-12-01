@@ -27,8 +27,8 @@ React 19, TypeScript 5.9, Vite 7, Bootstrap 5, axios. Tests with Jest 30 + Testi
   * `LoginPage` / `RegisterPage` — auth forms; they call `useAuth` (`src/useAuth.tsx`).
   * `Sidebar` — navigation links; collapses to an icon rail.
   * `VideoGrid` / `VideoGridSkeleton` — responsive card grid and its loading placeholder.
-  * `CommentsSection` — comments of a video inside `WatchPage` (list, form, sign-in prompt); its data comes from the
-    `useComments` hook.
+  * `CommentsSection` — comments of a video inside `WatchPage` (list, form, sign-in prompt, Like and Reply for
+    signed-in users, replies behind a toggle); its data comes from the `useComments` hook.
   * `VideoCard` — thumbnail from `${MEDIA_BASE_URL}/<name>.webp`, falling back to a gradient placeholder on error.
 * Tests in `src/components/__tests__/*.test.tsx`.
 * `src/utils/Env.ts` — the only place that reads `VITE_API_DOMAIN` / `VITE_MEDIA_DOMAIN`. In tests it is mocked
