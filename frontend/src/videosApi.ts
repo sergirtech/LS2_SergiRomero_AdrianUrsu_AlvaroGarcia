@@ -120,8 +120,13 @@ export const send = async (url: string, init: RequestInit): Promise<Response> =>
   }
 };
 
-export async function fetchVideoPage(page: number, signal?: AbortSignal): Promise<VideoPageDto> {
-  const response = await fetch(`${videosUrl()}?page=${page}&size=${PAGE_SIZE}`, { signal });
+/**
+ * One page of the catalog. With a query, the videos matching it, most relevant first (US-08); a blank query is the
+ * whole catalog.
+ */
+export async function fetchVideoPage(page: number, signal?: AbortSignal, query = ''): Promise<VideoPageDto> {
+  const search = query.trim() ? `q=${encodeURIComponent(query.trim())}&` : '';
+  const response = await fetch(`${videosUrl()}?${search}page=${page}&size=${PAGE_SIZE}`, { signal });
   if (!response.ok) {
     throw new Error(`Could not load videos (HTTP ${response.status}).`);
   }

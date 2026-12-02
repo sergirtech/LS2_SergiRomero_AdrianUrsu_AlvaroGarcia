@@ -1,6 +1,6 @@
 # Project status
 
-Update this file when a step is finished. Last update: 2026-12-01.
+Update this file when a step is finished. Last update: 2026-12-02.
 
 ## Epic 1 — Authentication (US-01, US-02) · merged to `main` (#2)
 
@@ -57,7 +57,7 @@ Prompt: [`prompts/04-video-catalog.md`](../prompts/04-video-catalog.md). Decisio
 | C2   | Prompt approved, PR reviewed, squash merge                                               | done (#8) |
 
 Known limits, left for later stories:
-* Search filters only the pages already loaded (US-08 moves it to the backend).
+* ~~Search filters only the pages already loaded~~: done on the backend in US-08 (Epic 5).
 * `WatchPage` shows title and channel; description, category and tags arrived with US-06/07.
 * Profile lists use a fixed sample of 5 videos stored in `localStorage` (US-03).
 
@@ -86,6 +86,27 @@ Known limits:
 * A new upload appears at the end of the catalog, which is ordered by `id` (D21); to discuss with the team.
 * Deleting a video will also have to delete its playlist entries when that branch is merged (comments: done, D23).
 * After a login triggered by `/upload`, the user lands on `/`, not back on `/upload`.
+
+## Epic 5 — Search (US-08) · branch `feature/video-search` · in progress
+
+Prompt: [`prompts/13-video-search.md`](../prompts/13-video-search.md). Decision: D26 in [`decisions.md`](decisions.md).
+
+| Step | Task                                                                                     | Status |
+|------|------------------------------------------------------------------------------------------|--------|
+| B1   | Domain `SearchQuery` (normalize, max 8 words / 100 characters, blank = no search)        | done   |
+| B2   | `SearchVideosUseCase`, `VideoService.searchVideos` (blank query = catalog), `VideoRepository.search` | done |
+| B3   | `VideoSearchQuery`: JPQL, every word must match, weighted score, ties by views then id, LIKE wildcards escaped | done |
+| B4   | `GET /api/videos?q=&page=&size=` (public)                                                | done   |
+| B5   | Backend tests: ranking, pagination, wildcards, odd input over HTTP (JaCoCo met)        | done   |
+| F1   | Home asks the backend (`fetchVideoPage` with `q`, 300 ms debounce), empty-state message, search from any page goes to `/` | done |
+| F2   | Frontend tests (coverage thresholds met)                                                 | done   |
+| C1   | Manual check on a copy of the PostgreSQL data (61 videos): "music" 49, "official video" 36 with the phrase first, "%" literal, no match 0, blank = 61 | done |
+| C2   | Manual check of the pages in the browser                                                 | next   |
+| C3   | Prompt approved, PR reviewed, squash merge                                               | pending |
+
+Known limits:
+* Substring search: no typo tolerance or plurals ("song" finds "songs", "songs" doesn't find "song"). See D26.
+* The query is not in the URL yet, so a search can't be shared or kept on reload.
 
 ## Epic 6 — Comments (US-09) · merged to `main` (#12)
 
@@ -134,7 +155,7 @@ Known limits:
 
 ## Epic 7 — Analytics (US-11) · branch `feature/video-analytics` · in progress
 
-Prompt: [`prompts/14-video-analytics.md`](../prompts/14-video-analytics.md). Decision: D26 in
+Prompt: [`prompts/14-video-analytics.md`](../prompts/14-video-analytics.md). Decision: D27 in
 [`decisions.md`](decisions.md).
 
 | Step | Task                                                                                     | Status |
@@ -142,24 +163,24 @@ Prompt: [`prompts/14-video-analytics.md`](../prompts/14-video-analytics.md). Dec
 | B1   | Domain `VideoStats`, `ChannelAnalytics` (most viewed first, totals, empty without uploads) | done |
 | B2   | Ports `GetMyAnalyticsUseCase`, `RecordViewUseCase`; `VideoRepository.findAllByOwner` / `incrementViewCount`, `countByVideoIds` in the comment and comment-like repositories; `AnalyticsService`, `VideoService.recordView` | done |
 | B3   | `POST /api/videos/{id}/views` (public, 204/404), `GET /api/analytics` (session, 401)     | done   |
-| B4   | Backend tests (206 tests, JaCoCo met)                                                    | done   |
+| B4   | Backend tests (JaCoCo met; 257 tests after merging US-08)                                | done   |
 | F1   | `analyticsApi.ts` (`fetchAnalytics`, `recordView`); `WatchPage` counts a view when a video loads | done |
 | F2   | `AnalyticsPage` at `/analytics` (totals, table, empty state, errors), sidebar link       | done   |
-| F3   | Frontend tests (130 tests, coverage thresholds met)                                      | done   |
+| F3   | Frontend tests (coverage thresholds met; 152 tests after merging US-08)                  | done   |
 | C1   | Manual check on a copy of the PostgreSQL data: 401 without session, empty for a new user, 20 concurrent views add exactly 20, 404/400 for unknown/invalid ids, comment + reply + 2 likes counted, other users don't see them | done |
 | C2   | Manual check of the page in the browser                                                  | next   |
 | C3   | Prompt approved, PR reviewed, squash merge                                               | pending |
 
 Known limits:
-* Views are not deduplicated: a reload counts again (D26).
+* Views are not deduplicated: a reload counts again (D27).
 * No history over time (views per day, etc.): only the current totals.
 
 ## Other epics
 
 Done on `main`: base profile page (#6, frontend only: profile data and lists live in `localStorage`, no profile API
-yet), PostgreSQL setup for `prod` (#5). The profile API arrives with US-03 (Epic 2).
+yet), PostgreSQL setup for `prod` (#5). The profile API arrived with US-03 (#13).
 
-Not started: profile API (US-03), search on the backend (US-08), E2E tests
+Not started: E2E tests
 (NFR-02), full `docker compose` delivery (NFR-03).
 
 ## Refactor — hexagonal architecture · merged to `main` (#4)

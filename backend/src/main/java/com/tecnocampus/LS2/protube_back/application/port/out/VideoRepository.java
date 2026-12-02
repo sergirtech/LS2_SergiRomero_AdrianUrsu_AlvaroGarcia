@@ -1,6 +1,7 @@
 package com.tecnocampus.LS2.protube_back.application.port.out;
 
 import com.tecnocampus.LS2.protube_back.domain.model.PageResult;
+import com.tecnocampus.LS2.protube_back.domain.model.SearchQuery;
 import com.tecnocampus.LS2.protube_back.domain.model.Video;
 
 import java.util.List;
@@ -19,6 +20,9 @@ public interface VideoRepository {
 
     /** Every video of one owner, newest first (US-11). */
     List<Video> findAllByOwner(Long ownerId);
+
+    /** Videos matching every term of a non-empty query, most relevant first (US-08). */
+    PageResult<Video> search(SearchQuery query, int page, int size);
     long countByOwner(Long ownerId);
 
     Optional<Video> findByFileKey(String fileKey);

@@ -29,6 +29,19 @@ class VideosApiTest {
     }
 
     @Test
+    void searchIsPublicAndNeverFails() throws Exception {
+        // Odd input (wildcards, quotes, a very long query) is searched literally: no 4xx/5xx, maybe no results.
+        for (String q : new String[]{"", "   ", "%_!'\"", "a".repeat(500), "zzz-nothing-matches-this"}) {
+            mockMvc.perform(get("/api/videos").param("q", q).param("size", "3"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.items.length()").value(lessThanOrEqualTo(3)));
+        }
+        mockMvc.perform(get("/api/videos").param("q", "zzz-nothing-matches-this"))
+                .andExpect(jsonPath("$.totalItems").value(0))
+                .andExpect(jsonPath("$.hasNext").value(false));
+    }
+
+    @Test
     void unknownVideoIsNotFound() throws Exception {
         mockMvc.perform(get("/api/videos/{id}", 999_999))
                 .andExpect(status().isNotFound())

@@ -29,11 +29,13 @@ describe('Navbar', () => {
     expect(onQueryChange).toHaveBeenCalledWith('cats');
   });
 
-  it('does not reload the page on search submit', () => {
-    renderNavbar({ query: 'cats' });
+  it('does not reload the page on search submit and shows the results', () => {
+    const onSearch = jest.fn();
+    renderNavbar({ query: 'cats', onSearch });
     const event = new Event('submit', { bubbles: true, cancelable: true });
     screen.getByRole('search').dispatchEvent(event);
     expect(event.defaultPrevented).toBe(true);
+    expect(onSearch).toHaveBeenCalled();
   });
 
   it('toggles the sidebar from the menu button', () => {

@@ -185,7 +185,23 @@ author fields and can be liked like any comment. Likes live in `comment_like`, w
 * The like counts and the replies of the frontend are updated from the backend's answer, not optimistically: if the
   request fails, nothing changes and the error is shown next to the comment.
 
-## D26 — Analytics computed on request, views counted by the watch page (Proposed, US-11)
+## D26 — Search in the database with a weighted LIKE score (Proposed, US-08)
+US-08 asks for matches in title, description, etc., ranked by relevance, and lets the team choose the empty query.
+* `GET /api/videos?q=` searches the whole catalog in the database (before, the browser only filtered the pages it had
+  loaded). Without `q` it is the catalog as before.
+* A video matches when **every word** of the query appears in its title, description, author, category or tags
+  (case-insensitive, substring). The score adds 5 per word in the title, 3 in a tag, 2 in the category or author and
+  1 in the description, plus 10 when the whole query is in the title and 20 when it is the exact title. Ties go to
+  the most viewed video, then by id, so pages don't repeat or skip videos.
+* Plain JPQL with `LIKE`, so it runs the same on H2 and PostgreSQL. PostgreSQL full-text search (`tsvector`) would
+  rank better and handle plurals, but it doesn't run on H2 and needs language settings; with ~60 videos a full scan
+  is fast enough. If the catalog grows, that is the next step.
+* Empty query (team decision): it shows the whole catalog, never an error. The query is normalized in the domain
+  (`SearchQuery`): lower case, duplicate words removed, at most 8 words and 100 characters (longer ones are cut, not
+  rejected). `%`, `_` and `!` are searched literally.
+* The frontend waits 300 ms after the last key before asking, and a new search starts again from page 1.
+
+## D27 — Analytics computed on request, views counted by the watch page (Proposed, US-11)
 US-11 asks for metrics "(e.g. views, comments, likes)" of the user's own videos, and an empty state without uploads.
 * Metrics per video: **views**, **comments** (comments and replies) and **comment likes** (likes of those comments).
   There is no way to like a video in ProTube (the `likeCount` of a video only comes from the videoGrabber, and
@@ -203,4 +219,4 @@ US-11 asks for metrics "(e.g. views, comments, likes)" of the user's own videos,
 * A user without uploads gets `200` with zero totals and an empty `videos` list, and the page shows an empty state
   with a link to upload, never an error.
 * The frontend keeps the analytics calls in their own `analyticsApi.ts`, so it doesn't touch `videosApi.ts`, which
-  the open US-03 and US-08 branches also change.
+  US-03 and US-08 also changed.

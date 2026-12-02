@@ -159,9 +159,55 @@ describe('App authentication', () => {
     expect(await screen.findByRole('heading', { name: 'Me Rehúso' })).toBeInTheDocument();
     expect(screen.getAllByRole('article')).toHaveLength(3);
     expect(screen.queryByRole('button', { name: 'Load more' })).not.toBeInTheDocument();
+  });
 
-    fireEvent.change(screen.getByLabelText('Search videos'), { target: { value: 'Shake' } });
-    expect(screen.getAllByRole('article')).toHaveLength(1);
+  it('searches the whole catalog on the backend, most relevant first (US-08)', async () => {
+    mockApi({
+      '/auth/me': reply(401),
+      '/videos?page=0&size=12': videoPage([videoSummary(1, 'Uptown Funk'), videoSummary(2, 'Shake It Off')]),
+      '/videos?q=shake%20it&page=0&size=12': videoPage([videoSummary(2, 'Shake It Off'), videoSummary(9, 'Shake')]),
+      '/videos?q=zzz&page=0&size=12': videoPage([]),
+    });
+    await renderApp('/');
+    expect(await screen.findAllByRole('article')).toHaveLength(2);
+
+    fireEvent.change(screen.getByLabelText('Search videos'), { target: { value: '  shake it ' } });
+
+    expect(await screen.findByRole('heading', { name: 'Results for "shake it"' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Shake' })).toBeInTheDocument();
+    expect(screen.getAllByRole('article').map((card) => card.textContent)).toEqual([
+      expect.stringContaining('Shake It Off'),
+      expect.stringContaining('Shake'),
+    ]);
+
+    fireEvent.change(screen.getByLabelText('Search videos'), { target: { value: 'zzz' } });
+    expect(await screen.findByRole('status')).toHaveTextContent('No videos match "zzz". Try other words.');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText('Search videos'), { target: { value: '   ' } });
+    expect(await screen.findByRole('heading', { name: 'Recommended' })).toBeInTheDocument();
+    expect(await screen.findAllByRole('article')).toHaveLength(2);
+  });
+
+  it('shows the results when searching from another page (US-08)', async () => {
+    mockApi({
+      '/auth/me': reply(401),
+      '/videos?page=0&size=12': videoPage([]),
+      '/videos?q=funk&page=0&size=12': videoPage([videoSummary(1, 'Uptown Funk')]),
+    });
+    await renderApp('/login');
+
+    fireEvent.change(screen.getByLabelText('Search videos'), { target: { value: 'funk' } });
+    fireEvent.submit(screen.getByRole('search'));
+
+    expect(await screen.findByRole('heading', { name: 'Uptown Funk' })).toBeInTheDocument();
+  });
+
+  it('says so when the catalog is empty', async () => {
+    mockApi({ '/auth/me': reply(401), '/videos?page=0&size=12': videoPage([]) });
+    await renderApp('/');
+
+    expect(await screen.findByRole('status')).toHaveTextContent('There are no videos yet.');
   });
 
   it('shows an error and retries loading the catalog', async () => {

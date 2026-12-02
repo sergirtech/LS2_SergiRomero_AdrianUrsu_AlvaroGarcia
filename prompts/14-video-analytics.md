@@ -29,11 +29,11 @@ Support requested during the session:
   expired, empty) and its accessibility.
 - I'm putting the frontend calls in their own file so I don't touch videosApi.ts, which the open US-03 and US-08
   branches also change. Is that a reasonable way to avoid merge conflicts?
-- Help me write the tests for the queries, the service, the endpoints and the page, and review the decision (D26)
+- Help me write the tests for the queries, the service, the endpoints and the page, and review the decision (D27)
   and project status I'm documenting.
 ```
 
 ## Notes
 
-* Result: decision D26 in `docs/decisions.md`; branch `feature/video-analytics`.
+* Result: decision D27 in `docs/decisions.md`; branch `feature/video-analytics`.
 * Left for later: deduplicated views, history over time (views per day), pagination of the table.
