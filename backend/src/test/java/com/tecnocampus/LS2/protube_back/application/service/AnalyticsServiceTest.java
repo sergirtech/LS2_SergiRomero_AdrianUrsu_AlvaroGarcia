@@ -62,8 +62,8 @@ class AnalyticsServiceTest {
         ChannelAnalytics analytics = analyticsService.getMyAnalytics(" ANA@mail.com ");
 
         assertEquals(List.of(
-                new VideoStats(5L, "Upload 5", Instant.ofEpochSecond(5), 10, 0, 1),
-                new VideoStats(7L, "Upload 7", Instant.ofEpochSecond(7), 3, 4, 2)), analytics.videos());
+                new VideoStats(5L, "upload-5", "Upload 5", Instant.ofEpochSecond(5), 10, 0, 1),
+                new VideoStats(7L, "upload-7", "Upload 7", Instant.ofEpochSecond(7), 3, 4, 2)), analytics.videos());
         assertEquals(13, analytics.totalViews());
     }
 

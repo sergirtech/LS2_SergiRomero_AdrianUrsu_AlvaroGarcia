@@ -25,7 +25,8 @@ class SpaRoutesTest {
     MockMvc mockMvc;
 
     @ParameterizedTest
-    @ValueSource(strings = {"/", "/login", "/register", "/watch/1", "/profile/lists", "/upload", "/my-videos", "/users/7"})
+    @ValueSource(strings = {"/", "/login", "/register", "/watch/1", "/profile/lists", "/upload", "/my-videos", "/users/7",
+            "/analytics"})
     void frontendRoutesReturnTheIndex(String path) throws Exception {
         mockMvc.perform(get(path))
                 .andExpect(status().isOk())

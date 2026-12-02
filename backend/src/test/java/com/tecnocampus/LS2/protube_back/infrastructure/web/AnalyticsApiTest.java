@@ -119,6 +119,7 @@ class AnalyticsApiTest {
                 .andExpect(jsonPath("$.totals.commentLikes").value(1))
                 .andExpect(jsonPath("$.videos.length()").value(2))
                 .andExpect(jsonPath("$.videos[0].id").value(popular))
+                .andExpect(jsonPath("$.videos[0].fileKey").value("upload-Popular"))
                 .andExpect(jsonPath("$.videos[0].title").value("Popular"))
                 .andExpect(jsonPath("$.videos[0].publishedAt").value("1970-01-01T00:00:02Z"))
                 .andExpect(jsonPath("$.videos[0].views").value(2))

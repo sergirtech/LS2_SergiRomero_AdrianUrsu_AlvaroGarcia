@@ -4,8 +4,8 @@ import java.time.Instant;
 
 /**
  * Metrics of one video for its owner's analytics (US-11): how many times it was opened, how many comments and
- * replies it has, and how many likes those comments got.
+ * replies it has, and how many likes those comments got. {@code fileKey} gives its thumbnail in the video store.
  */
-public record VideoStats(Long videoId, String title, Instant publishedAt, long views, long comments,
+public record VideoStats(Long videoId, String fileKey, String title, Instant publishedAt, long views, long comments,
                          long commentLikes) {
 }
