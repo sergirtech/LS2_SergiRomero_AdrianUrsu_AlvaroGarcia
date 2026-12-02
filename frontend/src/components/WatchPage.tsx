@@ -4,6 +4,7 @@ import { getEnv } from '../utils/Env';
 import { useAuth } from '../useAuth';
 import { useVideos } from '../useVideos';
 import { fetchVideo, VideoNotFoundError, type VideoDetailDto } from '../videosApi';
+import { recordView } from '../analyticsApi';
 import CommentsSection from './CommentsSection';
 import VideoGrid from './VideoGrid';
 
@@ -25,6 +26,9 @@ const WatchPage = () => {
       .then((result) => {
         setVideo(result);
         setVideoState('ready');
+        // One view each time the page opens a video (US-11). An aborted load (StrictMode, quick navigation)
+        // never gets here, so it doesn't count.
+        void recordView(result.id);
       })
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;

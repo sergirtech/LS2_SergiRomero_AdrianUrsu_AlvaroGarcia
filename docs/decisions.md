@@ -200,3 +200,23 @@ US-08 asks for matches in title, description, etc., ranked by relevance, and let
   (`SearchQuery`): lower case, duplicate words removed, at most 8 words and 100 characters (longer ones are cut, not
   rejected). `%`, `_` and `!` are searched literally.
 * The frontend waits 300 ms after the last key before asking, and a new search starts again from page 1.
+
+## D27 — Analytics computed on request, views counted by the watch page (Proposed, US-11)
+US-11 asks for metrics "(e.g. views, comments, likes)" of the user's own videos, and an empty state without uploads.
+* Metrics per video: **views**, **comments** (comments and replies) and **comment likes** (likes of those comments).
+  There is no way to like a video in ProTube (the `likeCount` of a video only comes from the videoGrabber, and
+  imported videos have no owner), so "likes" means the likes the video's comments got. Shown as totals plus one row
+  per video, most viewed first (newest first on a tie).
+* Views were never counted before: every uploaded video stayed at 0. Now `WatchPage` sends
+  `POST /api/videos/{id}/views` (public, 204, 404 for an unknown video) each time it loads a video, and the backend
+  adds one with a single `UPDATE ... set view_count = view_count + 1`, so two views at the same time both count.
+  No deduplication: reloading the page counts again, and anyone could inflate the counter with a script. Good enough
+  for the MVP; per-user or per-session counting would need its own table.
+* `GET /api/analytics` (session, 401 otherwise) computes everything when asked: the owner's videos, then one grouped
+  query for the comments and one for the comment likes of all of them, so the number of queries doesn't grow with
+  the videos. No stored statistics or history over time yet (`comment_like.liked_at` and `video_comment.created_at`
+  would allow it later). Not paginated: a user's uploads are few.
+* A user without uploads gets `200` with zero totals and an empty `videos` list, and the page shows an empty state
+  with a link to upload, never an error.
+* The frontend keeps the analytics calls in their own `analyticsApi.ts`, so it doesn't touch `videosApi.ts`, which
+  US-03 and US-08 also changed.

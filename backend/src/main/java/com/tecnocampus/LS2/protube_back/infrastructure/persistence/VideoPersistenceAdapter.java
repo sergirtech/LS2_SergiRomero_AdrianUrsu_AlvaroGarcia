@@ -9,6 +9,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -50,6 +51,11 @@ public class VideoPersistenceAdapter implements VideoRepository {
     }
 
     @Override
+    public List<Video> findAllByOwner(Long ownerId) {
+        return jpaRepository.findByOwnerIdOrderByIdDesc(ownerId).stream().map(VideoJpaEntity::toDomain).toList();
+    }
+
+    @Override
     @SuppressWarnings("unchecked")
     public PageResult<Video> search(SearchQuery query, int page, int size) {
         VideoSearchQuery search = new VideoSearchQuery(query);
@@ -83,5 +89,11 @@ public class VideoPersistenceAdapter implements VideoRepository {
     @Override
     public void deleteById(Long id) {
         jpaRepository.deleteById(id);
+    }
+
+    @Override
+    @Transactional
+    public boolean incrementViewCount(Long id) {
+        return jpaRepository.incrementViewCount(id) > 0;
     }
 }

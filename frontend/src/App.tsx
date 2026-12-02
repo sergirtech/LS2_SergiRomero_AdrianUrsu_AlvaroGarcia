@@ -11,6 +11,7 @@ import WatchPage from './components/WatchPage';
 import ProfilePage from './components/ProfilePage';
 import UploadPage from './components/UploadPage';
 import MyVideosPage from './components/MyVideosPage';
+import AnalyticsPage from './components/AnalyticsPage';
 import UserProfilePage from './components/UserProfilePage';
 import type { Video } from './components/VideoCard';
 import { PROFILE_STATS_CHANGE_EVENT, type ProfileStats, type ProfileStatsChange } from './profileStats';
@@ -122,6 +123,7 @@ function App() {
             <Route path="/register" element={<RegisterPage />} />
             <Route path="/upload" element={<UploadPage />} />
             <Route path="/my-videos" element={<MyVideosPage />} />
+            <Route path="/analytics" element={<AnalyticsPage />} />
             <Route path="/users/:userId" element={<UserProfilePage />} />
             <Route
               path="/profile/*"
