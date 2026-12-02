@@ -1,5 +1,6 @@
 import fetchMock from 'jest-fetch-mock';
 import type { CommentDto, VideoDetailDto, VideoPageDto, VideoSummaryDto } from '../videosApi';
+import type { ProfileDto } from '../profileApi';
 
 interface Reply {
   readonly __reply: true;
@@ -67,6 +68,16 @@ export const videoComment = (
   likeCount: 0,
   likedByMe: false,
   replies: [],
+  ...extra,
+});
+
+/** Public profile (US-03) without description or avatar unless given. */
+export const userProfile = (id: number, username: string, extra: Partial<ProfileDto> = {}): ProfileDto => ({
+  id,
+  username,
+  description: null,
+  avatarVersion: null,
+  videoCount: 0,
   ...extra,
 });
 

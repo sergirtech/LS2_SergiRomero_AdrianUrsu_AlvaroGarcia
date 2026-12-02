@@ -19,6 +19,7 @@ public interface VideoRepository {
 
     /** Videos matching every term of a non-empty query, most relevant first (US-08). */
     PageResult<Video> search(SearchQuery query, int page, int size);
+    long countByOwner(Long ownerId);
 
     Optional<Video> findByFileKey(String fileKey);
 
