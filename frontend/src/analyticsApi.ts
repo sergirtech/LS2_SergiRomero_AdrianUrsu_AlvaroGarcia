@@ -11,6 +11,8 @@ export interface AnalyticsTotals {
 /** Metrics of one of the user's videos. comments includes the replies; commentLikes are the likes of all of them. */
 export interface VideoAnalyticsDto {
   id: number;
+  /** Base name of its files in the video store: the thumbnail is {fileKey}.webp. */
+  fileKey: string;
   title: string;
   publishedAt: string | null;
   views: number;

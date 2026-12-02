@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, Navigate } from 'react-router';
 import { useAuth } from '../useAuth';
+import { getEnv } from '../utils/Env';
 import { fetchAnalytics, type AnalyticsDto } from '../analyticsApi';
 
 type Status = 'loading' | 'ready' | 'error';
@@ -9,6 +10,32 @@ const formatNumber = (value: number) => value.toLocaleString('en-US');
 
 const formatDate = (iso: string | null) =>
   iso ? new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : '-';
+
+/** Width of a video's views bar, relative to the most viewed one. A video with views always shows a sliver. */
+const barWidth = (views: number, maxViews: number) =>
+  maxViews === 0 || views === 0 ? 0 : Math.max(3, Math.round((views / maxViews) * 100));
+
+/** Thumbnail from the video store, or the play-icon placeholder of the video cards when it's missing. */
+const AnalyticsThumbnail = ({ fileKey }: { fileKey: string }) => {
+  const [failed, setFailed] = useState(false);
+  if (failed) {
+    return (
+      <div className="pt-thumb-placeholder" data-testid="thumb-placeholder">
+        <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
+          <path d="M8 5v14l11-7z" fill="currentColor" />
+        </svg>
+      </div>
+    );
+  }
+  return (
+    <img
+      src={`${getEnv().MEDIA_BASE_URL}/${encodeURIComponent(fileKey)}.webp`}
+      alt=""
+      loading="lazy"
+      onError={() => setFailed(true)}
+    />
+  );
+};
 
 /** US-11: views, comments and comment likes of the signed-in user's videos. Visitors are sent to log in. */
 const AnalyticsPage = () => {
@@ -75,6 +102,7 @@ const AnalyticsPage = () => {
     }
 
     const { totals } = analytics;
+    const maxViews = Math.max(...analytics.videos.map((video) => video.views));
     const cards = [
       { label: 'Videos', value: totals.videos },
       { label: 'Views', value: totals.views },
@@ -91,39 +119,42 @@ const AnalyticsPage = () => {
             </div>
           ))}
         </dl>
-        <div className="pt-analytics-table-wrap">
-          <table className="table pt-analytics-table">
-            <caption>Your videos, most viewed first</caption>
-            <thead>
-              <tr>
-                <th scope="col">Video</th>
-                <th scope="col">Published</th>
-                <th scope="col" className="pt-analytics-number">
-                  Views
-                </th>
-                <th scope="col" className="pt-analytics-number">
-                  Comments
-                </th>
-                <th scope="col" className="pt-analytics-number">
-                  Comment likes
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {analytics.videos.map((video) => (
-                <tr key={video.id}>
-                  <th scope="row">
-                    <Link to={`/watch/${video.id}`}>{video.title}</Link>
-                  </th>
-                  <td>{formatDate(video.publishedAt)}</td>
-                  <td className="pt-analytics-number">{formatNumber(video.views)}</td>
-                  <td className="pt-analytics-number">{formatNumber(video.comments)}</td>
-                  <td className="pt-analytics-number">{formatNumber(video.commentLikes)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <h3 className="pt-analytics-list-title" id="analytics-videos">
+          Your videos <span>most viewed first</span>
+        </h3>
+        <ol className="pt-analytics-list" aria-labelledby="analytics-videos">
+          {analytics.videos.map((video, index) => (
+            <li key={video.id} className="pt-analytics-row">
+              <Link to={`/watch/${video.id}`} className="pt-analytics-thumb" tabIndex={-1} aria-hidden="true">
+                <AnalyticsThumbnail fileKey={video.fileKey} />
+                <span className="pt-analytics-rank">#{index + 1}</span>
+              </Link>
+              <div className="pt-analytics-info">
+                <Link to={`/watch/${video.id}`} className="pt-analytics-title" title={video.title}>
+                  {video.title}
+                </Link>
+                <p className="pt-analytics-date">Published {formatDate(video.publishedAt)}</p>
+                <div className="pt-analytics-bar" aria-hidden="true">
+                  <span style={{ width: `${barWidth(video.views, maxViews)}%` }} />
+                </div>
+              </div>
+              <dl className="pt-analytics-metrics">
+                <div>
+                  <dt>Views</dt>
+                  <dd>{formatNumber(video.views)}</dd>
+                </div>
+                <div>
+                  <dt>Comments</dt>
+                  <dd>{formatNumber(video.comments)}</dd>
+                </div>
+                <div>
+                  <dt>Comment likes</dt>
+                  <dd>{formatNumber(video.commentLikes)}</dd>
+                </div>
+              </dl>
+            </li>
+          ))}
+        </ol>
       </>
     );
   };
