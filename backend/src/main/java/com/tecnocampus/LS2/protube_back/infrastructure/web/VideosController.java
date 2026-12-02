@@ -5,6 +5,7 @@ import com.tecnocampus.LS2.protube_back.application.port.in.EditVideoUseCase;
 import com.tecnocampus.LS2.protube_back.application.port.in.GetVideoUseCase;
 import com.tecnocampus.LS2.protube_back.application.port.in.ListMyVideosUseCase;
 import com.tecnocampus.LS2.protube_back.application.port.in.ListVideosUseCase;
+import com.tecnocampus.LS2.protube_back.application.port.in.SearchVideosUseCase;
 import com.tecnocampus.LS2.protube_back.application.port.in.UploadVideoUseCase;
 import com.tecnocampus.LS2.protube_back.application.port.in.UploadVideoUseCase.UploadVideoCommand;
 import com.tecnocampus.LS2.protube_back.domain.exception.VideoStorageException;
@@ -36,16 +37,19 @@ import java.util.List;
 public class VideosController {
 
     private final ListVideosUseCase listVideosUseCase;
+    private final SearchVideosUseCase searchVideosUseCase;
     private final GetVideoUseCase getVideoUseCase;
     private final ListMyVideosUseCase listMyVideosUseCase;
     private final UploadVideoUseCase uploadVideoUseCase;
     private final EditVideoUseCase editVideoUseCase;
     private final DeleteVideoUseCase deleteVideoUseCase;
 
-    public VideosController(ListVideosUseCase listVideosUseCase, GetVideoUseCase getVideoUseCase,
+    public VideosController(ListVideosUseCase listVideosUseCase, SearchVideosUseCase searchVideosUseCase,
+                            GetVideoUseCase getVideoUseCase,
                             ListMyVideosUseCase listMyVideosUseCase, UploadVideoUseCase uploadVideoUseCase,
                             EditVideoUseCase editVideoUseCase, DeleteVideoUseCase deleteVideoUseCase) {
         this.listVideosUseCase = listVideosUseCase;
+        this.searchVideosUseCase = searchVideosUseCase;
         this.getVideoUseCase = getVideoUseCase;
         this.listMyVideosUseCase = listMyVideosUseCase;
         this.uploadVideoUseCase = uploadVideoUseCase;
@@ -53,11 +57,16 @@ public class VideosController {
         this.deleteVideoUseCase = deleteVideoUseCase;
     }
 
+    /** The catalog, or with {@code q} the videos matching it, most relevant first (US-08). Public. */
     @GetMapping
     public VideoPageResponse listVideos(
+            @RequestParam(required = false) String q,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "" + ListVideosUseCase.DEFAULT_PAGE_SIZE) int size) {
-        return VideoPageResponse.from(listVideosUseCase.listVideos(page, size));
+        if (q == null) {
+            return VideoPageResponse.from(listVideosUseCase.listVideos(page, size));
+        }
+        return VideoPageResponse.from(searchVideosUseCase.searchVideos(q, page, size));
     }
 
     /** Videos the signed-in user uploaded, newest first. Needs a session (SecurityConfig). */

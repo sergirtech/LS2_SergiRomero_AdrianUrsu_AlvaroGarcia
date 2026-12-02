@@ -6,6 +6,7 @@ import com.tecnocampus.LS2.protube_back.application.port.in.GetVideoUseCase;
 import com.tecnocampus.LS2.protube_back.application.port.in.ImportVideosUseCase;
 import com.tecnocampus.LS2.protube_back.application.port.in.ListMyVideosUseCase;
 import com.tecnocampus.LS2.protube_back.application.port.in.ListVideosUseCase;
+import com.tecnocampus.LS2.protube_back.application.port.in.SearchVideosUseCase;
 import com.tecnocampus.LS2.protube_back.application.port.in.UploadVideoUseCase;
 import com.tecnocampus.LS2.protube_back.application.port.out.UserRepository;
 import com.tecnocampus.LS2.protube_back.application.port.out.VideoFileStore;
@@ -17,6 +18,7 @@ import com.tecnocampus.LS2.protube_back.domain.exception.VideoAccessDeniedExcept
 import com.tecnocampus.LS2.protube_back.domain.exception.VideoNotFoundException;
 import com.tecnocampus.LS2.protube_back.domain.exception.VideoStorageException;
 import com.tecnocampus.LS2.protube_back.domain.model.PageResult;
+import com.tecnocampus.LS2.protube_back.domain.model.SearchQuery;
 import com.tecnocampus.LS2.protube_back.domain.model.User;
 import com.tecnocampus.LS2.protube_back.domain.model.Video;
 import com.tecnocampus.LS2.protube_back.domain.model.VideoMetadata;
@@ -33,7 +35,7 @@ import java.util.Locale;
 import java.util.UUID;
 
 @Service
-public class VideoService implements ListVideosUseCase, GetVideoUseCase, ImportVideosUseCase, UploadVideoUseCase,
+public class VideoService implements ListVideosUseCase, SearchVideosUseCase, GetVideoUseCase, ImportVideosUseCase, UploadVideoUseCase,
         EditVideoUseCase, DeleteVideoUseCase, ListMyVideosUseCase {
 
     /** Bytes 4-7 of every MP4 (ISO base media file) are the "ftyp" box type. */
@@ -57,6 +59,16 @@ public class VideoService implements ListVideosUseCase, GetVideoUseCase, ImportV
     public PageResult<Video> listVideos(int page, int size) {
         // Out-of-range values are clamped instead of rejected, so the list never errors.
         return videoRepository.findPage(Math.max(page, 0), Math.clamp(size, 1, MAX_PAGE_SIZE));
+    }
+
+    @Override
+    public PageResult<Video> searchVideos(String query, int page, int size) {
+        SearchQuery search = SearchQuery.of(query);
+        // Team decision for US-08: an empty search shows the whole catalog instead of an error.
+        if (search.isEmpty()) {
+            return listVideos(page, size);
+        }
+        return videoRepository.search(search, Math.max(page, 0), Math.clamp(size, 1, MAX_PAGE_SIZE));
     }
 
     @Override

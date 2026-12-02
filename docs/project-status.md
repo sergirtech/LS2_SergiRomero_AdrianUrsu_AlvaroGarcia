@@ -1,6 +1,6 @@
 # Project status
 
-Update this file when a step is finished. Last update: 2026-12-01.
+Update this file when a step is finished. Last update: 2026-12-02.
 
 ## Epic 1 — Authentication (US-01, US-02) · merged to `main` (#2)
 
@@ -57,7 +57,7 @@ Prompt: [`prompts/04-video-catalog.md`](../prompts/04-video-catalog.md). Decisio
 | C2   | Prompt approved, PR reviewed, squash merge                                               | done (#8) |
 
 Known limits, left for later stories:
-* Search filters only the pages already loaded (US-08 moves it to the backend).
+* ~~Search filters only the pages already loaded~~: done on the backend in US-08 (Epic 5).
 * `WatchPage` shows title and channel; description, category and tags arrived with US-06/07.
 * Profile lists use a fixed sample of 5 videos stored in `localStorage` (US-03).
 
@@ -86,6 +86,27 @@ Known limits:
 * A new upload appears at the end of the catalog, which is ordered by `id` (D21); to discuss with the team.
 * Deleting a video will also have to delete its playlist entries when that branch is merged (comments: done, D23).
 * After a login triggered by `/upload`, the user lands on `/`, not back on `/upload`.
+
+## Epic 5 — Search (US-08) · branch `feature/video-search` · in progress
+
+Prompt: [`prompts/13-video-search.md`](../prompts/13-video-search.md). Decision: D26 in [`decisions.md`](decisions.md).
+
+| Step | Task                                                                                     | Status |
+|------|------------------------------------------------------------------------------------------|--------|
+| B1   | Domain `SearchQuery` (normalize, max 8 words / 100 characters, blank = no search)        | done   |
+| B2   | `SearchVideosUseCase`, `VideoService.searchVideos` (blank query = catalog), `VideoRepository.search` | done |
+| B3   | `VideoSearchQuery`: JPQL, every word must match, weighted score, ties by views then id, LIKE wildcards escaped | done |
+| B4   | `GET /api/videos?q=&page=&size=` (public)                                                | done   |
+| B5   | Backend tests: ranking, pagination, wildcards, odd input over HTTP (JaCoCo met)        | done   |
+| F1   | Home asks the backend (`fetchVideoPage` with `q`, 300 ms debounce), empty-state message, search from any page goes to `/` | done |
+| F2   | Frontend tests (coverage thresholds met)                                                 | done   |
+| C1   | Manual check on a copy of the PostgreSQL data (61 videos): "music" 49, "official video" 36 with the phrase first, "%" literal, no match 0, blank = 61 | done |
+| C2   | Manual check of the pages in the browser                                                 | next   |
+| C3   | Prompt approved, PR reviewed, squash merge                                               | pending |
+
+Known limits:
+* Substring search: no typo tolerance or plurals ("song" finds "songs", "songs" doesn't find "song"). See D26.
+* The query is not in the URL yet, so a search can't be shared or kept on reload.
 
 ## Epic 6 — Comments (US-09) · merged to `main` (#12)
 
@@ -137,7 +158,7 @@ Known limits:
 Done on `main`: base profile page (#6, frontend only: profile data and lists live in `localStorage`, no profile API
 yet), PostgreSQL setup for `prod` (#5). The profile API arrives with US-03 (Epic 2).
 
-Not started: profile API (US-03), search on the backend (US-08), analytics (US-11), E2E tests
+Not started: profile API (US-03), analytics (US-11), E2E tests
 (NFR-02), full `docker compose` delivery (NFR-03).
 
 ## Refactor — hexagonal architecture · merged to `main` (#4)
