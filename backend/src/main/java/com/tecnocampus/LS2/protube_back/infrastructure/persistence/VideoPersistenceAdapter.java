@@ -63,6 +63,9 @@ public class VideoPersistenceAdapter implements VideoRepository {
                 .setMaxResults(size)
                 .getResultList();
         return new PageResult<>(rows.stream().map(VideoJpaEntity::toDomain).toList(), page, size, total);
+    }
+
+    @Override
     public long countByOwner(Long ownerId) {
         return jpaRepository.countByOwnerId(ownerId);
     }

@@ -28,10 +28,10 @@ Support requested during the session:
 - I'm changing the frontend so the home asks the backend. How can I avoid sending one request per key, and what
   should happen when the user searches from another page or nothing matches?
 - Help me write the tests for the ranking, the pagination and odd input, check the results with our real data in
-  PostgreSQL, and review the decision (D25) and project status I'm documenting.
+  PostgreSQL, and review the decision (D26) and project status I'm documenting.
 ```
 
 ## Notes
 
-* Result: decision D25 in `docs/decisions.md`; branch `feature/video-search`.
+* Result: decision D26 in `docs/decisions.md`; branch `feature/video-search`.
 * Left for later: the query in the URL (share or reload a search), typo tolerance and plurals.
