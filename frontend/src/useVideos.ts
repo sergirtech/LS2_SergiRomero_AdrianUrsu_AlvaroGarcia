@@ -1,11 +1,16 @@
 import { useEffect, useState } from 'react';
 import type { Video } from './components/VideoCard';
-import { fetchVideoPage, toVideo } from './videosApi';
+import { fetchVideoPage, toVideo, type VideoPageDto } from './videosApi';
 
 type Status = 'loading' | 'ready' | 'error';
 
-/** Paginated catalog from GET /api/videos (US-04). loadMore() appends the next page. */
-export function useVideos() {
+export type VideoPageFetcher = (page: number, signal: AbortSignal) => Promise<VideoPageDto>;
+
+/**
+ * Paginated videos, the catalog of GET /api/videos by default (US-04). loadMore() appends the next page. A profile
+ * passes its own fetcher (US-03); the component is keyed by user, so a new user starts again from page 0.
+ */
+export function useVideos(fetchPage: VideoPageFetcher = fetchVideoPage) {
   const [videos, setVideos] = useState<Video[]>([]);
   const [page, setPage] = useState(0);
   const [attempt, setAttempt] = useState(0);
@@ -17,7 +22,7 @@ export function useVideos() {
     const controller = new AbortController();
     setStatus('loading');
     setError('');
-    fetchVideoPage(page, controller.signal)
+    fetchPage(page, controller.signal)
       .then((result) => {
         const loaded = result.items.map(toVideo);
         setVideos((current) => (page === 0 ? loaded : [...current, ...loaded]));
@@ -30,7 +35,7 @@ export function useVideos() {
         setStatus('error');
       });
     return () => controller.abort();
-  }, [page, attempt]);
+  }, [fetchPage, page, attempt]);
 
   const loadMore = () => {
     if (status === 'ready' && hasNext) setPage((current) => current + 1);

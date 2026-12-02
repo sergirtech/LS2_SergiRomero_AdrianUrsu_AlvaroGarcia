@@ -26,4 +26,5 @@ public interface VideoJpaRepository extends JpaRepository<VideoJpaEntity, Long> 
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("update VideoJpaEntity v set v.viewCount = v.viewCount + 1 where v.id = :id")
     int incrementViewCount(@Param("id") Long id);
+    long countByOwnerId(Long ownerId);
 }

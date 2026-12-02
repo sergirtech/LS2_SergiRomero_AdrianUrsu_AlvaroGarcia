@@ -35,6 +35,27 @@ class UserPersistenceAdapterTest {
     }
 
     @Test
+    void findsUserByIdWithItsDescription() {
+        User saved = userRepository.save(user("ana@mail.com", "ana").withDescription("Travel videos"));
+
+        User found = userRepository.findById(saved.getId()).orElseThrow();
+
+        assertEquals("ana", found.getUsername());
+        assertEquals("Travel videos", found.getDescription());
+        assertTrue(userRepository.findById(999_999L).isEmpty());
+    }
+
+    @Test
+    void savingAnExistingUserUpdatesTheDescription() {
+        User saved = userRepository.save(user("ana@mail.com", "ana"));
+
+        userRepository.save(saved.withDescription("New bio"));
+
+        assertEquals("New bio", userRepository.findById(saved.getId()).orElseThrow().getDescription());
+        assertEquals("hashed", userRepository.findById(saved.getId()).orElseThrow().getPasswordHash());
+    }
+
+    @Test
     void findByEmailIsEmptyWhenUserDoesNotExist() {
         assertTrue(userRepository.findByEmail("nobody@mail.com").isEmpty());
     }

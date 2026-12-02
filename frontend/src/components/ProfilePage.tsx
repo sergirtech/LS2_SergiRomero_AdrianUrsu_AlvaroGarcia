@@ -1,11 +1,14 @@
+import { useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router';
 import logo from '../assets/logo/tubeEnjoyersLogo.svg';
-import defaultUser from '../assets/user/default-user.svg';
 import type { User } from '../useAuth';
+import { useUserProfile } from '../useUserProfile';
 import type { ProfileStats } from '../profileStats';
 import type { Video } from './VideoCard';
 import type { UserList } from '../useProfileLists';
 import ProfileListsPage from './ProfileListsPage';
+import ProfileAvatar from './ProfileAvatar';
+import ProfileEditor from './ProfileEditor';
 
 interface Props {
   user: User | null;
@@ -60,6 +63,10 @@ const ProfilePage = ({
 }: Props) => {
   const { pathname } = useLocation();
   const isProfileHome = pathname === '/profile' || pathname === '/profile/';
+  // US-03: avatar, description and video count come from the profile API; editing shows the result at once.
+  const { profile, status, error, setProfile, retry } = useUserProfile(user?.id ?? null);
+  const [editing, setEditing] = useState(false);
+  const [notice, setNotice] = useState('');
 
   return (
     <section className="pt-profile" aria-label="User profile">
@@ -69,13 +76,41 @@ const ProfilePage = ({
         </Link>
 
         <div className="pt-profile-summary">
-          <img className="pt-profile-avatar" src={defaultUser} alt="" />
+          <ProfileAvatar profile={profile} />
           <div className="pt-profile-identity">
             <h1>{user?.username ?? 'Your profile'}</h1>
             <p>{user?.email ?? 'Sign in to see your profile information'}</p>
+            {profile && (
+              <p className={`pt-profile-description${profile.description ? '' : ' pt-profile-description-empty'}`}>
+                {profile.description ?? "You haven't written a description yet."}
+              </p>
+            )}
+            {user && profile && !editing && (
+              <div className="pt-profile-actions">
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  onClick={() => {
+                    setEditing(true);
+                    setNotice('');
+                  }}
+                >
+                  Edit profile
+                </button>
+                <Link to={`/users/${user.id}`} className="btn btn-outline-secondary btn-sm">
+                  View public profile
+                </Link>
+              </div>
+            )}
           </div>
 
           <div className="pt-profile-stats" aria-label="Channel statistics">
+            {profile && (
+              <div>
+                <strong>{profile.videoCount}</strong>
+                <span>Videos</span>
+              </div>
+            )}
             <div>
               <strong>{stats.lists}</strong>
               <span>Lists</span>
@@ -87,6 +122,36 @@ const ProfilePage = ({
           </div>
         </div>
       </header>
+
+      {status === 'loading' && !profile && (
+        <p className="pt-empty" role="status">
+          Loading profile...
+        </p>
+      )}
+      {status === 'error' && (
+        <div className="pt-error" role="alert">
+          <p>{error}</p>
+          <button type="button" className="btn btn-outline-secondary" onClick={retry}>
+            Try again
+          </button>
+        </div>
+      )}
+      {notice && (
+        <p className="alert alert-success" role="status">
+          {notice}
+        </p>
+      )}
+      {editing && profile && (
+        <ProfileEditor
+          profile={profile}
+          onCancel={() => setEditing(false)}
+          onSaved={(saved) => {
+            setProfile(saved);
+            setEditing(false);
+            setNotice('Your profile was saved.');
+          }}
+        />
+      )}
 
       <nav className="pt-profile-tabs" aria-label="Profile sections">
         <NavLink to="/profile" end className={({ isActive }) => `pt-profile-tab${isActive ? ' active' : ''}`}>

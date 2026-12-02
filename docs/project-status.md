@@ -157,7 +157,7 @@ Known limits:
 ## Other epics
 
 Done on `main`: base profile page (#6, frontend only: profile data and lists live in `localStorage`, no profile API
-yet), PostgreSQL setup for `prod` (#5).
+yet), PostgreSQL setup for `prod` (#5). The profile API arrives with US-03 (Epic 2).
 
 Not started: profile API (US-03), search on the backend (US-08), E2E tests
 (NFR-02), full `docker compose` delivery (NFR-03).

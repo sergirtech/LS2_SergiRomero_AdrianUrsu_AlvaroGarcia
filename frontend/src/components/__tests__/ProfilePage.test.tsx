@@ -1,11 +1,18 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
+import fetchMock from 'jest-fetch-mock';
 import { MemoryRouter, Route, Routes } from 'react-router';
 
+import { mockApi, reply, userProfile } from '../../testUtils/mockApi';
 import ProfilePage from '../ProfilePage';
 
 describe('ProfilePage', () => {
-  const renderProfile = (path = '/profile') =>
+  beforeEach(() => {
+    fetchMock.resetMocks();
+    mockApi({ '/users/1': userProfile(1, 'ana', { description: 'Travel videos', videoCount: 3 }) });
+  });
+
+  const renderProfile = async (path = '/profile') => {
     render(
       <MemoryRouter initialEntries={[path]}>
         <Routes>
@@ -29,9 +36,11 @@ describe('ProfilePage', () => {
         </Routes>
       </MemoryRouter>
     );
+    await act(async () => {});
+  };
 
-  it('shows the signed-in user and profile statistics', () => {
-    renderProfile();
+  it('shows the signed-in user and profile statistics', async () => {
+    await renderProfile();
 
     expect(screen.getByRole('heading', { name: 'ana' })).toBeInTheDocument();
     expect(screen.getByText('ana@example.com')).toBeInTheDocument();
@@ -40,8 +49,45 @@ describe('ProfilePage', () => {
     expect(screen.getByRole('link', { name: 'My profile' })).toHaveAttribute('href', '/profile');
   });
 
-  it('navigates to a placeholder screen from a profile shortcut', () => {
-    renderProfile();
+  it('shows the description and video count from the profile API (US-03)', async () => {
+    await renderProfile();
+
+    expect(screen.getByText('Travel videos')).toBeInTheDocument();
+    expect(screen.getByLabelText('Channel statistics')).toHaveTextContent('3Videos');
+    expect(screen.getByRole('link', { name: 'View public profile' })).toHaveAttribute('href', '/users/1');
+  });
+
+  it('edits the description and shows it at once (US-03)', async () => {
+    await renderProfile();
+    mockApi({ 'PUT /users/me': userProfile(1, 'ana', { description: 'Now mountains', videoCount: 3 }) });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Edit profile' }));
+    fireEvent.change(screen.getByLabelText('Description'), { target: { value: 'Now mountains' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save profile' }));
+    await act(async () => {});
+
+    expect(screen.getByText('Now mountains')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Your profile was saved.');
+    expect(screen.queryByRole('form', { name: 'Edit profile' })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Edit profile' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('form', { name: 'Edit profile' })).not.toBeInTheDocument();
+  });
+
+  it('invites the user to write a description and retries a failed load', async () => {
+    mockApi({ '/users/1': reply(503) });
+    await renderProfile();
+    expect(screen.getByRole('alert')).toHaveTextContent('Could not load the profile (HTTP 503).');
+
+    mockApi({ '/users/1': userProfile(1, 'ana') });
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    await act(async () => {});
+    expect(screen.getByText("You haven't written a description yet.")).toBeInTheDocument();
+  });
+
+  it('navigates to a placeholder screen from a profile shortcut', async () => {
+    await renderProfile();
 
     fireEvent.click(screen.getByRole('link', { name: 'Playback history' }));
 
@@ -50,8 +96,8 @@ describe('ProfilePage', () => {
     expect(screen.getByRole('link', { name: 'Back to my profile' })).toHaveAttribute('href', '/profile');
   });
 
-  it('opens the lists and configuration sections', () => {
-    renderProfile('/profile/lists');
+  it('opens the lists and configuration sections', async () => {
+    await renderProfile('/profile/lists');
 
     expect(screen.getByRole('heading', { name: 'Lists' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('link', { name: 'Configuration' }));

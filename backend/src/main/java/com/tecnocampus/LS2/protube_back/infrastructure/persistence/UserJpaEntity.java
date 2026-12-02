@@ -25,6 +25,9 @@ public class UserJpaEntity {
     @Column(nullable = false)
     private String passwordHash;
 
+    @Column(length = User.MAX_DESCRIPTION_LENGTH)
+    private String description;
+
     protected UserJpaEntity() {
         // required by JPA
     }
@@ -35,10 +38,11 @@ public class UserJpaEntity {
         entity.email = user.getEmail();
         entity.username = user.getUsername();
         entity.passwordHash = user.getPasswordHash();
+        entity.description = user.getDescription();
         return entity;
     }
 
     User toDomain() {
-        return new User(id, email, username, passwordHash);
+        return new User(id, email, username, passwordHash, description);
     }
 }

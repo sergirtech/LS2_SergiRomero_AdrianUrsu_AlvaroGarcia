@@ -146,7 +146,13 @@ const CommentsSection = ({ videoId, signedIn }: Props) => {
 
   const renderComment = (comment: CommentDto, threadId: number) => (
     <>
-      <strong>@{comment.authorName}</strong>
+      {comment.authorId === null ? (
+        <strong>@{comment.authorName}</strong>
+      ) : (
+        <Link to={`/users/${comment.authorId}`} className="pt-comment-author">
+          <strong>@{comment.authorName}</strong>
+        </Link>
+      )}
       <p>{comment.text}</p>
       <div className="pt-comment-actions">
         {signedIn && (

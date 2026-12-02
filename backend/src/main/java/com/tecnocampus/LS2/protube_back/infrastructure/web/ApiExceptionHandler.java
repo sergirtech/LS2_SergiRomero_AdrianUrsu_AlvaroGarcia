@@ -2,7 +2,9 @@ package com.tecnocampus.LS2.protube_back.infrastructure.web;
 
 import com.tecnocampus.LS2.protube_back.domain.exception.CommentNotFoundException;
 import com.tecnocampus.LS2.protube_back.domain.exception.InvalidCommentException;
+import com.tecnocampus.LS2.protube_back.domain.exception.InvalidProfileException;
 import com.tecnocampus.LS2.protube_back.domain.exception.InvalidVideoException;
+import com.tecnocampus.LS2.protube_back.domain.exception.ProfileNotFoundException;
 import com.tecnocampus.LS2.protube_back.domain.exception.UserAlreadyExistsException;
 import com.tecnocampus.LS2.protube_back.domain.exception.UserNotFoundException;
 import com.tecnocampus.LS2.protube_back.domain.exception.VideoAccessDeniedException;
@@ -47,6 +49,16 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(InvalidCommentException.class)
     public ResponseEntity<Map<String, Object>> handleInvalidComment(InvalidCommentException ex) {
+        return ResponseEntity.badRequest().body(Map.of("message", ex.getMessage()));
+    }
+
+    @ExceptionHandler(ProfileNotFoundException.class)
+    public ResponseEntity<Map<String, Object>> handleProfileNotFound(ProfileNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("message", ex.getMessage()));
+    }
+
+    @ExceptionHandler(InvalidProfileException.class)
+    public ResponseEntity<Map<String, Object>> handleInvalidProfile(InvalidProfileException ex) {
         return ResponseEntity.badRequest().body(Map.of("message", ex.getMessage()));
     }
 

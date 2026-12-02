@@ -37,6 +37,8 @@ public class SecurityConfig {
                                 antMatcher(HttpMethod.POST, "/api/videos/*/views")).permitAll()
                         // Before the public GET /api/videos/** rule: the user's own videos need a session.
                         .requestMatchers(antMatcher(HttpMethod.GET, "/api/videos/mine")).authenticated()
+                        // Public profiles (US-03): profile, avatar and uploaded videos. Editing (/me) needs a session.
+                        .requestMatchers(antMatcher(HttpMethod.GET, "/api/users/**")).permitAll()
                         .requestMatchers(antMatcher(HttpMethod.GET, "/api/videos/**"),
                                 antMatcher(HttpMethod.GET, "/api/hello")).permitAll()
                         .requestMatchers(antMatcher("/api/**")).authenticated()

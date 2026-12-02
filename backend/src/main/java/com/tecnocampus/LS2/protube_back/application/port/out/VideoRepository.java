@@ -19,6 +19,7 @@ public interface VideoRepository {
 
     /** Every video of one owner, newest first (US-11). */
     List<Video> findAllByOwner(Long ownerId);
+    long countByOwner(Long ownerId);
 
     Optional<Video> findByFileKey(String fileKey);
 

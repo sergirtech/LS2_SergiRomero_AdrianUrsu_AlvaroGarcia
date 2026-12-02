@@ -67,6 +67,10 @@ Startup: `AppStartupRunner` calls `ImportVideosUseCase` and then `ImportComments
   `videosApi.ts`. Signed-in users get Like and Reply buttons, visitors only see the like count; replies are behind a
   toggle under their top-level comment. Likes and replies are shown from the backend's answer (not optimistic); if
   saving fails, the error is shown and the text is kept.
+* Profiles (US-03): `profileApi.ts` (`fetchProfile`, `fetchUserVideoPage`, `updateProfile`, `uploadAvatar`,
+  `removeAvatar`, `avatarUrl`) and `useUserProfile`. `/profile` shows the signed-in user's avatar, description and
+  video count, with an "Edit profile" form (`ProfileEditor`); `/users/:userId` is the read-only public profile with the
+  user's videos (`useVideos` with a profile fetcher). Video and comment authors link to it.
 * Upload and management (US-06, US-07): `videosApi.ts` also has `uploadVideo` (multipart), `updateVideo`, `deleteVideo`
   and `fetchMyVideoPage`, all with `credentials: 'include'`, throwing `VideoApiError` with the backend message.
   `UploadPage` and `MyVideosPage` send visitors to `/login`; both use `VideoMetadataFields` (title, description,

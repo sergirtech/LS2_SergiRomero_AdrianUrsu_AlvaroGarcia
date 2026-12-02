@@ -116,6 +116,7 @@ describe('WatchPage', () => {
     expect(details).toHaveTextContent('Music');
     expect(screen.getByRole('list', { name: 'Tags' })).toHaveTextContent('#travel#beach');
     expect(screen.getByRole('link', { name: 'Edit video' })).toHaveAttribute('href', '/my-videos?edit=1');
+    expect(screen.getByRole('link', { name: 'Channel 1' })).toHaveAttribute('href', '/users/1');
   });
 
   it('hides the edit link from other users and on imported videos', async () => {

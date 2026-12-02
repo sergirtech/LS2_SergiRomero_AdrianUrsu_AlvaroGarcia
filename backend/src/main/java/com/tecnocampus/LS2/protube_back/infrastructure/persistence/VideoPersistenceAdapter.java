@@ -49,6 +49,8 @@ public class VideoPersistenceAdapter implements VideoRepository {
     @Override
     public List<Video> findAllByOwner(Long ownerId) {
         return jpaRepository.findByOwnerIdOrderByIdDesc(ownerId).stream().map(VideoJpaEntity::toDomain).toList();
+    public long countByOwner(Long ownerId) {
+        return jpaRepository.countByOwnerId(ownerId);
     }
 
     @Override

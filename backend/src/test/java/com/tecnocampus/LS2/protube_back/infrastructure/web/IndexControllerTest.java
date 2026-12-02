@@ -29,7 +29,7 @@ class IndexControllerTest {
 
     // Reloading a SPA route in prod must return the SPA, not 404.
     @ParameterizedTest
-    @ValueSource(strings = {"/", "/login", "/register", "/watch/abc123", "/profile", "/profile/lists", "/upload", "/my-videos"})
+    @ValueSource(strings = {"/", "/login", "/register", "/watch/abc123", "/profile", "/profile/lists", "/upload", "/my-videos", "/users/7"})
     void spaRoutesReturnTheIndex(String path) throws Exception {
         mockMvc.perform(get(path))
                 .andExpect(status().isOk())
