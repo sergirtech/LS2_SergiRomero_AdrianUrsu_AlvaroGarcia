@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ChannelAnalyticsTest {
 
     private static VideoStats stats(long id, long views, long comments, long commentLikes) {
-        return new VideoStats(id, "Video " + id, Instant.EPOCH, views, comments, commentLikes);
+        return new VideoStats(id, "key-" + id, "Video " + id, Instant.EPOCH, views, comments, commentLikes);
     }
 
     @Test

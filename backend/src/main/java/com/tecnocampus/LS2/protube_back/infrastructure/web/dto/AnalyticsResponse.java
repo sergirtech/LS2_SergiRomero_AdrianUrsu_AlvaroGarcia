@@ -20,10 +20,10 @@ public record AnalyticsResponse(Totals totals, List<VideoRow> videos) {
     public record Totals(int videos, long views, long comments, long commentLikes) {
     }
 
-    public record VideoRow(Long id, String title, @JsonFormat(shape = JsonFormat.Shape.STRING) Instant publishedAt,
+    public record VideoRow(Long id, String fileKey, String title, @JsonFormat(shape = JsonFormat.Shape.STRING) Instant publishedAt,
                            long views, long comments, long commentLikes) {
         static VideoRow from(VideoStats stats) {
-            return new VideoRow(stats.videoId(), stats.title(), stats.publishedAt(), stats.views(),
+            return new VideoRow(stats.videoId(), stats.fileKey(), stats.title(), stats.publishedAt(), stats.views(),
                     stats.comments(), stats.commentLikes());
         }
     }

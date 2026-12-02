@@ -44,7 +44,7 @@ public class AnalyticsService implements GetMyAnalyticsUseCase {
         Map<Long, Long> comments = commentRepository.countByVideoIds(ids);
         Map<Long, Long> commentLikes = commentLikeRepository.countByVideoIds(ids);
         return new ChannelAnalytics(videos.stream()
-                .map(video -> new VideoStats(video.id(), video.title(), video.publishedAt(), video.viewCount(),
+                .map(video -> new VideoStats(video.id(), video.fileKey(), video.title(), video.publishedAt(), video.viewCount(),
                         comments.getOrDefault(video.id(), 0L), commentLikes.getOrDefault(video.id(), 0L)))
                 .toList());
     }
