@@ -63,7 +63,8 @@ Startup: `AppStartupRunner` calls `ImportVideosUseCase` and then `ImportComments
   (`useDebouncedValue`, 300 ms) and asks `GET /api/videos?q=` through `useVideos` with a search fetcher. Submitting the
   search box from another page goes to `/`. No matches shows an empty-state message.
 * Analytics (US-11): `AnalyticsPage` (sidebar "Analytics", visitors go to `/login`) calls `fetchAnalytics` of
-  `analyticsApi.ts` and shows the totals and a table of the user's videos, or an empty state with a link to `/upload`.
+  `analyticsApi.ts` and shows the totals and a list of the user's videos (thumbnail from `fileKey`, rank, views bar
+  relative to the most viewed one, metrics), or an empty state with a link to `/upload`.
   `WatchPage` calls `recordView` (`POST /api/videos/{id}/views`) once each time a video loads; a failure is ignored.
 * Comments (US-09, US-10): `CommentsSection`, inside `WatchPage`, lists them and has the form (or a link to `/login`
   for visitors); `useComments` calls `fetchComments` / `addComment` / `replyToComment` / `setCommentLike` of

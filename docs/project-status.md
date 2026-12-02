@@ -153,7 +153,7 @@ Known limits:
   `comment_like`).
 * Comments and replies can't be edited or deleted, and the list is still not paginated.
 
-## Epic 7 — Analytics (US-11) · branch `feature/video-analytics` · in progress
+## Epic 7 — Analytics (US-11) · merged to `main` (#18)
 
 Prompt: [`prompts/14-video-analytics.md`](../prompts/14-video-analytics.md). Decision: D27 in
 [`decisions.md`](decisions.md).
@@ -168,8 +168,9 @@ Prompt: [`prompts/14-video-analytics.md`](../prompts/14-video-analytics.md). Dec
 | F2   | `AnalyticsPage` at `/analytics` (totals, table, empty state, errors), sidebar link       | done   |
 | F3   | Frontend tests (coverage thresholds met; 152 tests after merging US-08)                  | done   |
 | C1   | Manual check on a copy of the PostgreSQL data: 401 without session, empty for a new user, 20 concurrent views add exactly 20, 404/400 for unknown/invalid ids, comment + reply + 2 likes counted, other users don't see them | done |
-| C2   | Manual check of the page in the browser                                                  | next   |
-| C3   | Prompt approved, PR reviewed, squash merge                                               | pending |
+| C2   | Manual check of the page in the browser                                                  | done   |
+| C3   | Prompt approved, PR reviewed, squash merge                                               | done (#18) |
+| D1   | Redesign (branch `feature/analytics-design`): the Bootstrap table becomes a list with thumbnails (`fileKey` in the response), rank, views bar and metric pills; `/analytics` added to the SPA routes so a reload no longer gives 404 | done |
 
 Known limits:
 * Views are not deduplicated: a reload counts again (D27).
