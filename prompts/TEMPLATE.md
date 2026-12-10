@@ -1,4 +1,4 @@
-    1# <Short title>
+# <Short title>
 
 **Approved on:** YYYY-MM-DD
 **Approved by:** <team members / PR link>
