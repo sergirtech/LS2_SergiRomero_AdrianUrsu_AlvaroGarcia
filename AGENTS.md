@@ -10,6 +10,7 @@ More specific rules live in [`backend/AGENTS.md`](backend/AGENTS.md) and [`front
 
 * `backend/` — Spring Boot 3.3 REST API (Java 21, Maven).
 * `frontend/` — React 19 + TypeScript SPA (Vite, Jest).
+* `e2e/` — Playwright E2E tests of the golden paths (NFR-02), run against a running app.
 * `tooling/videoGrabber/` — Python script (`yt-dlp` + `ffmpeg`) that writes `.mp4`/`.webp`/`.json` triples into the
   video store folder the backend serves.
 * `prompts/` — approved AI prompts (see "AI usage" below).
@@ -28,12 +29,14 @@ More specific rules live in [`backend/AGENTS.md`](backend/AGENTS.md) and [`front
 | Frontend build           | `frontend/` | `npm run build`                           |
 | Frontend tests           | `frontend/` | `npm run test`                            |
 | Frontend lint            | `frontend/` | `npm run lint`                            |
+| E2E tests (app running)  | `e2e/`      | `npm ci`, `npx playwright install chromium`, `npm test` |
 
 The Maven wrapper is not committed yet; CI generates it with `mvn -N io.takari:maven:wrapper`. If `mvnw.cmd` is
 missing locally, generate it the same way or use a local `mvn`.
 
 CI (`.github/workflows/main.yml`) runs on PRs and pushes to `main`: frontend `npm ci` → build → tests → lint, then
 backend `./mvnw clean verify -Pcoverage` (the profile is a no-op, see "Mistakes to avoid").
+A second job (`e2e`) starts the app with `docker compose` and runs the Playwright suite in `e2e/` (see `e2e/README.md`).
 
 ## Architecture
 
