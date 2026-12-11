@@ -34,8 +34,10 @@ Known follow-ups:
 * NFR-03: done. `docker compose up --build` starts `db` (PostgreSQL) and `app` (the `prod` jar with the SPA inside)
   on http://localhost:8080 with no `.env` or manual steps (demo defaults, `docs/decisions.md` D21, pending team
   confirmation). Checked on a clean volume: SPA, `/api/videos`, `/media`, register, restart, login.
-* In prod (SPA inside the jar) a reload on `/login` or `/register` probably returns 404, because the backend
-  doesn't forward those routes to `index.html`. Confirmed when running in Docker. Fix in a deployment PR.
+* ~~In prod (SPA inside the jar) a reload on `/login` or `/register` returned 404~~: fixed. `IndexController` returns
+  `index.html` for every frontend route (`/login`, `/register`, `/watch/**`, `/profile/**`, `/upload`, `/my-videos`,
+  `/analytics`, `/history`, `/users/**`) and `SpaRoutesTest` checks them with the real security chain. Every new
+  frontend route must be added there.
 
 ## Epic 3 — Video catalog (US-04) · on `main` (arrived with #8)
 
@@ -53,13 +55,34 @@ Prompt: [`prompts/04-video-catalog.md`](../prompts/04-video-catalog.md). Decisio
 | F2   | `WatchPage` loads the video by id from the API, not-found and error states               | done   |
 | F3   | Frontend tests (`testUtils/mockApi` answers by URL; 81 tests)                            | done   |
 | F4   | `Sidebar` fix: every item is a real link with the active state of the current page; Upload (`/upload`) and My videos (`/my-videos`) show a `ComingSoonPage`, History goes to the existing `/profile/history` placeholder | done |
-| C1   | Manual check: 60 grabber videos, load more until the end, open a video from page 3, `prod` restart without duplicates | next |
+| C1   | Check on the full app: home with the grabber videos and opening one (E2E `videos.spec.ts`, #21); `prod` restart without duplicates (NFR-03 check on `docker compose`) | done |
 | C2   | Prompt approved, PR reviewed, squash merge                                               | done (#8) |
 
 Known limits, left for later stories:
 * ~~Search filters only the pages already loaded~~: done on the backend in US-08 (Epic 5).
 * `WatchPage` shows title and channel; description, category and tags arrived with US-06/07.
 * Profile lists use a fixed sample of 5 videos stored in `localStorage` (US-03).
+
+## Epic 2 — User profile (US-03) · merged to `main` (#13)
+
+Prompt: [`prompts/12-user-profile.md`](../prompts/12-user-profile.md). Decision: D24 in
+[`decisions.md`](decisions.md). Built on the base profile page of #6.
+
+| Step | Task                                                                                     | Status |
+|------|------------------------------------------------------------------------------------------|--------|
+| B1   | Domain: description in `User` (up to 500 characters, trimmed, empty = none), `Avatar` (PNG, JPEG or WebP detected from the bytes, up to 2 MB), `UserProfile` with the video count | done |
+| B2   | Ports `GetUserProfileUseCase`, `EditProfileUseCase`, `ListUserVideosUseCase`; `ProfileService` | done |
+| B3   | `app_user.description`, `user_avatar` table (one row per user, `bytea` in PostgreSQL)    | done   |
+| B4   | Public `GET /api/users/{id}` (no email), `/{id}/avatar` (cached, `?v=` version, `nosniff`), `/{id}/videos`; with session `PUT /api/users/me`, `PUT` / `DELETE /api/users/me/avatar` | done |
+| B5   | Backend tests (JaCoCo met)                                                               | done   |
+| F1   | `profileApi.ts`, `useUserProfile`                                                        | done   |
+| F2   | `/profile`: avatar, description, video count and "Edit profile" (`ProfileEditor`); public `/users/:userId` without edit controls; video and comment authors link to it | done |
+| F3   | Frontend tests (coverage thresholds met)                                                 | done   |
+| C1   | Prompt approved, PR reviewed, squash merge                                               | done (#13) |
+
+Known limits:
+* The username can't be changed (videos and comments store the author's name).
+* The profile lists still live in `localStorage` (see Epic 3).
 
 ## Epic 4 — Video upload and management (US-06, US-07) · merged to `main` (#9)
 
@@ -78,7 +101,7 @@ Prompt: [`prompts/10-video-upload-management.md`](../prompts/10-video-upload-man
 | F3   | `WatchPage` shows description, category and tags, "Edit video" link for the owner; no comments error for uploads without `.json` | done |
 | F4   | Frontend tests (99 tests, coverage thresholds met)                                       | done   |
 | C1   | Manual API check on a running backend (Tomcat): 37 MB upload, `/media` playback with range requests, owner edit, 403 for another user, fake MP4 400, 105 MB file 413, delete removes the file | done |
-| C2   | Manual check of the pages in the browser (upload form, My videos, Edit video link)        | next   |
+| C2   | Upload form, My videos and visitor redirect checked in the browser by the E2E suite (`videos.spec.ts`, #21) | done |
 | C3   | Prompt approved, PR reviewed, squash merge                                               | done (#9) |
 
 Known limits:
@@ -101,7 +124,7 @@ Prompt: [`prompts/13-video-search.md`](../prompts/13-video-search.md). Decision:
 | F1   | Home asks the backend (`fetchVideoPage` with `q`, 300 ms debounce), empty-state message, search from any page goes to `/` | done |
 | F2   | Frontend tests (coverage thresholds met)                                                 | done   |
 | C1   | Manual check on a copy of the PostgreSQL data (61 videos): "music" 49, "official video" 36 with the phrase first, "%" literal, no match 0, blank = 61 | done |
-| C2   | Manual check of the pages in the browser                                                 | next   |
+| C2   | Search pages checked in the browser by the E2E suite (`search.spec.ts`, #21): results, empty state, search from another page | done |
 | C3   | Prompt approved, PR reviewed, squash merge                                               | done (#14) |
 
 Known limits:
@@ -131,7 +154,7 @@ Known limits:
 
 ## Epic 6 — Replies and likes (US-10) · merged to `main` (#17)
 
-Prompt: [`prompts/12-comment-replies-likes.md`](../prompts/12-comment-replies-likes.md). Decision: D24 in
+Prompt: [`prompts/12-comment-replies-likes.md`](../prompts/12-comment-replies-likes.md). Decision: D25 in
 [`decisions.md`](decisions.md). Built on the US-09 comments (D23).
 
 | Step | Task                                                                                     | Status |
@@ -176,7 +199,7 @@ Known limits:
 * Views are not deduplicated: a reload counts again (D27).
 * No history over time (views per day, etc.): only the current totals.
 
-## Improvement — Watch history · branch `feature/watch-history` · in progress
+## Improvement — Watch history · merged to `main` (#22)
 
 Prompt: [`prompts/16-watch-history.md`](../prompts/16-watch-history.md). Decision: D28 in
 [`decisions.md`](decisions.md).
@@ -192,22 +215,43 @@ Prompt: [`prompts/16-watch-history.md`](../prompts/16-watch-history.md). Decisio
 | F3   | Profile: "Downloaded videos", "Account" and "Help and support" removed; "Playback history" and the sidebar go to `/history`; `/profile/history` redirects | done |
 | F4   | Frontend tests (175 tests, coverage thresholds met)                                      | done   |
 | C1   | Browser check (dev backend + Vite): light, dark, mobile, remove, clear, empty state, profile, redirect | done |
-| C2   | Prompt approved, PR reviewed, squash merge                                               | pending |
+| C2   | Prompt approved, PR reviewed, squash merge                                               | done (#22) |
 
 Also in this branch: the active sidebar item uses dark text on the yellow accent in both themes (in dark mode its
 light text could not be read).
 
 Known limits:
-* Not in the E2E suite yet (the suite is in the `feature/e2e-tests` PR, not on `main`).
+* Not in the E2E suite yet.
+
+## Improvement — Video likes · branch `feature/video-likes` · in progress
+
+Prompt: [`prompts/17-video-likes.md`](../prompts/17-video-likes.md). Decision: D29 in [`decisions.md`](decisions.md).
+
+| Step | Task                                                                                     | Status |
+|------|------------------------------------------------------------------------------------------|--------|
+| B1   | Ports `LikeVideoUseCase`, `VideoLikeRepository`; `VideoLikeService` (imported + ProTube likes, idempotent like/unlike) | done |
+| B2   | `video_like` table (video + user as primary key, deleted with either), `VideoLikePersistenceAdapter` | done |
+| B3   | `VideoLikesController`: public `GET`, with session `PUT` / `DELETE /api/videos/{id}/like`  | done   |
+| B4   | Analytics: `likes` per video and in the totals (`VideoStats`, `ChannelAnalytics`, `AnalyticsResponse`) | done |
+| B5   | Backend tests (295 tests, JaCoCo met: 99.3% instructions)                                 | done   |
+| F1   | `fetchVideoLikes` / `setVideoLike`; `VideoLikeButton` in `WatchPage` (visitors: link to login); shared `ThumbIcon` | done |
+| F2   | `AnalyticsPage`: "Likes" card and column                                                 | done   |
+| F3   | Profile: "Favourites" shortcut, "Configuration" tab and the "available soon" placeholder removed (team decision: those pages won't be built); unknown `/profile/...` goes to `/profile` | done |
+| F4   | Frontend tests (181 tests, coverage thresholds met), lint, build                         | done   |
+| C1   | Browser check (light, dark, mobile)                                                       | pending |
+| C2   | Prompt approved, PR reviewed, squash merge                                               | pending |
+
+Known limits:
+* Not in the E2E suite. No dislikes, no "liked videos" list, no likes on the catalog cards.
 
 ## Other epics
 
-Done on `main`: base profile page (#6, frontend only: profile data and lists live in `localStorage`, no profile API
-yet), PostgreSQL setup for `prod` (#5). The profile API arrived with US-03 (#13).
+Done on `main`: base profile page (#6, frontend only), PostgreSQL setup for `prod` (#5). The profile API arrived
+with US-03 (#13, Epic 2 above).
 
 Full `docker compose` delivery (NFR-03): done, see Epic 1 follow-ups. E2E tests (NFR-02): see below.
 
-## E2E tests (NFR-02) · branch `feature/e2e-tests` · in progress
+## E2E tests (NFR-02) · merged to `main` (#21)
 
 Prompt: [`prompts/15-e2e-tests.md`](../prompts/15-e2e-tests.md). How to run it: [`e2e/README.md`](../e2e/README.md).
 
@@ -217,8 +261,8 @@ Prompt: [`prompts/15-e2e-tests.md`](../prompts/15-e2e-tests.md). How to run it: 
 | E2   | Specs: auth (US-01/02), catalog, playback and upload (US-04/05/06), search (US-08), comments, replies and likes (US-09/10); 12 tests | done |
 | E3   | Local run against backend `dev` + Vite: 12 passed, and 36/36 with `--repeat-each=3`; the upload test removes its files | done |
 | E4   | CI job `e2e`: `docker compose up --build`, wait for `/api/videos`, run the suite, app logs and report on failure | done |
-| E5   | First green run of the `e2e` job in CI (PostgreSQL, SPA inside the jar)                   | next   |
-| E6   | Prompt approved, PR reviewed, squash merge                                               | pending |
+| E5   | Green run of the `e2e` job in CI (PostgreSQL, SPA inside the jar)                         | done (#21) |
+| E6   | Prompt approved, PR reviewed, squash merge                                               | done (#21) |
 
 Known limits:
 * Analytics (US-11) and the profile (US-03) are not in the suite yet; Chromium only.

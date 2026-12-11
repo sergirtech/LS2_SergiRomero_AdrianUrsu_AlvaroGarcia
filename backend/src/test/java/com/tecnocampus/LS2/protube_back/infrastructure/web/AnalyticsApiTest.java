@@ -74,6 +74,7 @@ class AnalyticsApiTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totals.videos").value(0))
                 .andExpect(jsonPath("$.totals.views").value(0))
+                .andExpect(jsonPath("$.totals.likes").value(0))
                 .andExpect(jsonPath("$.totals.comments").value(0))
                 .andExpect(jsonPath("$.totals.commentLikes").value(0))
                 .andExpect(jsonPath("$.videos").isEmpty());
@@ -110,11 +111,14 @@ class AnalyticsApiTest {
                 .andExpect(status().isCreated());
         mockMvc.perform(put("/api/comments/{id}/like", commentId).session(carla.session()))
                 .andExpect(status().isOk());
+        mockMvc.perform(put("/api/videos/{id}/like", popular).session(dani.session()))
+                .andExpect(status().isOk());
 
         mockMvc.perform(get("/api/analytics").session(carla.session()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totals.videos").value(2))
                 .andExpect(jsonPath("$.totals.views").value(3))
+                .andExpect(jsonPath("$.totals.likes").value(1))
                 .andExpect(jsonPath("$.totals.comments").value(2))
                 .andExpect(jsonPath("$.totals.commentLikes").value(1))
                 .andExpect(jsonPath("$.videos.length()").value(2))
@@ -123,10 +127,12 @@ class AnalyticsApiTest {
                 .andExpect(jsonPath("$.videos[0].title").value("Popular"))
                 .andExpect(jsonPath("$.videos[0].publishedAt").value("1970-01-01T00:00:02Z"))
                 .andExpect(jsonPath("$.videos[0].views").value(2))
+                .andExpect(jsonPath("$.videos[0].likes").value(1))
                 .andExpect(jsonPath("$.videos[0].comments").value(2))
                 .andExpect(jsonPath("$.videos[0].commentLikes").value(1))
                 .andExpect(jsonPath("$.videos[1].id").value(quiet))
                 .andExpect(jsonPath("$.videos[1].views").value(1))
+                .andExpect(jsonPath("$.videos[1].likes").value(0))
                 .andExpect(jsonPath("$.videos[1].comments").value(0));
     }
 }

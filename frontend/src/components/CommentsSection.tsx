@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { useComments } from '../useComments';
 import { MAX_COMMENT_LENGTH, type CommentDto } from '../videosApi';
 import userIcon from '../assets/user/default-user.svg';
+import ThumbIcon from './ThumbIcon';
 
 interface Props {
   videoId: number;
@@ -10,22 +11,6 @@ interface Props {
 }
 
 const errorMessage = (err: unknown, fallback: string) => (err instanceof Error ? err.message : fallback);
-
-const ThumbIcon = ({ filled }: { filled: boolean }) => (
-  <svg
-    viewBox="0 0 24 24"
-    width="16"
-    height="16"
-    aria-hidden="true"
-    fill={filled ? 'currentColor' : 'none'}
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <path d="M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h3Zm0 0 4-8a3 3 0 0 1 3 3v4h5.5a2 2 0 0 1 2 2.3l-1.4 8A2 2 0 0 1 18.1 21H7" />
-  </svg>
-);
 
 interface ReplyFormProps {
   replyingTo: CommentDto;

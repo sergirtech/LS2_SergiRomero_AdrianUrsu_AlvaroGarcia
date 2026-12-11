@@ -4,6 +4,7 @@ import com.tecnocampus.LS2.protube_back.application.port.in.GetMyAnalyticsUseCas
 import com.tecnocampus.LS2.protube_back.application.port.out.CommentLikeRepository;
 import com.tecnocampus.LS2.protube_back.application.port.out.CommentRepository;
 import com.tecnocampus.LS2.protube_back.application.port.out.UserRepository;
+import com.tecnocampus.LS2.protube_back.application.port.out.VideoLikeRepository;
 import com.tecnocampus.LS2.protube_back.application.port.out.VideoRepository;
 import com.tecnocampus.LS2.protube_back.domain.exception.UserNotFoundException;
 import com.tecnocampus.LS2.protube_back.domain.model.ChannelAnalytics;
@@ -21,13 +22,16 @@ public class AnalyticsService implements GetMyAnalyticsUseCase {
     private final VideoRepository videoRepository;
     private final CommentRepository commentRepository;
     private final CommentLikeRepository commentLikeRepository;
+    private final VideoLikeRepository videoLikeRepository;
     private final UserRepository userRepository;
 
     public AnalyticsService(VideoRepository videoRepository, CommentRepository commentRepository,
-                            CommentLikeRepository commentLikeRepository, UserRepository userRepository) {
+                            CommentLikeRepository commentLikeRepository, VideoLikeRepository videoLikeRepository,
+                            UserRepository userRepository) {
         this.videoRepository = videoRepository;
         this.commentRepository = commentRepository;
         this.commentLikeRepository = commentLikeRepository;
+        this.videoLikeRepository = videoLikeRepository;
         this.userRepository = userRepository;
     }
 
@@ -39,12 +43,15 @@ public class AnalyticsService implements GetMyAnalyticsUseCase {
         if (videos.isEmpty()) {
             return new ChannelAnalytics(List.of());
         }
-        // Two grouped queries for all the videos instead of two per video.
+        // Three grouped queries for all the videos instead of three per video.
         List<Long> ids = videos.stream().map(Video::id).toList();
+        Map<Long, Long> likes = videoLikeRepository.countByVideoIds(ids);
         Map<Long, Long> comments = commentRepository.countByVideoIds(ids);
         Map<Long, Long> commentLikes = commentLikeRepository.countByVideoIds(ids);
         return new ChannelAnalytics(videos.stream()
                 .map(video -> new VideoStats(video.id(), video.fileKey(), video.title(), video.publishedAt(), video.viewCount(),
+                        // Same count as the watch page: imported likes (0 for uploads) plus ProTube likes.
+                        video.likeCount() + likes.getOrDefault(video.id(), 0L),
                         comments.getOrDefault(video.id(), 0L), commentLikes.getOrDefault(video.id(), 0L)))
                 .toList());
     }

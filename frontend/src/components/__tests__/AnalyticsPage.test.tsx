@@ -11,7 +11,7 @@ import AnalyticsPage from '../AnalyticsPage';
 const ana = { id: 1, email: 'ana@mail.com', username: 'ana' };
 
 const ANALYTICS: AnalyticsDto = {
-  totals: { videos: 2, views: 1250, comments: 3, commentLikes: 4 },
+  totals: { videos: 2, views: 1250, likes: 9, comments: 3, commentLikes: 4 },
   videos: [
     {
       id: 7,
@@ -19,14 +19,27 @@ const ANALYTICS: AnalyticsDto = {
       title: 'Popular clip',
       publishedAt: '2026-11-20T10:00:00Z',
       views: 1200,
+      likes: 9,
       comments: 3,
       commentLikes: 4,
     },
-    { id: 5, fileKey: 'upload-5', title: 'Quiet clip', publishedAt: null, views: 50, comments: 0, commentLikes: 0 },
+    {
+      id: 5,
+      fileKey: 'upload-5',
+      title: 'Quiet clip',
+      publishedAt: null,
+      views: 50,
+      likes: 0,
+      comments: 0,
+      commentLikes: 0,
+    },
   ],
 };
 
-const EMPTY: AnalyticsDto = { totals: { videos: 0, views: 0, comments: 0, commentLikes: 0 }, videos: [] };
+const EMPTY: AnalyticsDto = {
+  totals: { videos: 0, views: 0, likes: 0, comments: 0, commentLikes: 0 },
+  videos: [],
+};
 
 const renderAnalytics = async () => {
   render(
@@ -61,6 +74,7 @@ describe('AnalyticsPage', () => {
     const cards = within(await screen.findByLabelText('Totals'));
     expect(cards.getByText('Views').nextSibling).toHaveTextContent('1,250');
     expect(cards.getByText('Videos').nextSibling).toHaveTextContent('2');
+    expect(cards.getByText('Likes').nextSibling).toHaveTextContent('9');
     expect(cards.getByText('Comments').nextSibling).toHaveTextContent('3');
     expect(cards.getByText('Comment likes').nextSibling).toHaveTextContent('4');
 
@@ -70,6 +84,7 @@ describe('AnalyticsPage', () => {
     expect(rows[0]).toHaveTextContent('Popular clip');
     expect(rows[0]).toHaveTextContent('Published Nov 20, 2026');
     expect(within(rows[0]).getByText('Views').nextSibling).toHaveTextContent('1,200');
+    expect(within(rows[0]).getByText('Likes').nextSibling).toHaveTextContent('9');
     expect(within(rows[0]).getByText('Comments').nextSibling).toHaveTextContent('3');
     expect(within(rows[0]).getByText('Comment likes').nextSibling).toHaveTextContent('4');
     expect(within(rows[0]).getByRole('link', { name: 'Popular clip' })).toHaveAttribute('href', '/watch/7');
