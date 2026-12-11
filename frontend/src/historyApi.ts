@@ -16,8 +16,10 @@ export interface HistoryPageDto {
   hasNext: boolean;
 }
 
+/** Entries per page on the History page. */
 export const HISTORY_PAGE_SIZE = 20;
 
+/** Error of the history API: 0 network failure, 401 session expired, otherwise the HTTP status. */
 export class HistoryError extends Error {
   readonly status: number;
 
@@ -48,6 +50,10 @@ async function send(url: string, init: RequestInit, failure: string): Promise<Re
   return response;
 }
 
+/**
+ * One page of the signed-in user's history, last watched first.
+ * @throws {HistoryError}
+ */
 export async function fetchHistoryPage(page: number, signal?: AbortSignal): Promise<HistoryPageDto> {
   const response = await send(
     `${historyUrl()}?page=${page}&size=${HISTORY_PAGE_SIZE}`,
@@ -57,10 +63,18 @@ export async function fetchHistoryPage(page: number, signal?: AbortSignal): Prom
   return (await response.json()) as HistoryPageDto;
 }
 
+/**
+ * Removes one video from the history.
+ * @throws {HistoryError}
+ */
 export async function removeFromHistory(videoId: number): Promise<void> {
   await send(`${historyUrl()}/${videoId}`, { method: 'DELETE' }, 'Could not remove the video from your history');
 }
 
+/**
+ * Removes every entry of the history.
+ * @throws {HistoryError}
+ */
 export async function clearHistory(): Promise<void> {
   await send(historyUrl(), { method: 'DELETE' }, 'Could not clear your history');
 }

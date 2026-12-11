@@ -16,6 +16,7 @@ export const MAX_PROFILE_DESCRIPTION_LENGTH = 500;
 export const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
 export const AVATAR_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
 
+/** The user doesn't exist (404) or the id is not valid (400). */
 export class ProfileNotFoundError extends Error {}
 
 const usersUrl = () => `${getEnv().API_BASE_URL}/users`;
@@ -24,6 +25,10 @@ const usersUrl = () => `${getEnv().API_BASE_URL}/users`;
 export const avatarUrl = (profile: ProfileDto): string | null =>
   profile.avatarVersion === null ? null : `${usersUrl()}/${profile.id}/avatar?v=${profile.avatarVersion}`;
 
+/**
+ * Public profile of a user (US-03).
+ * @throws {ProfileNotFoundError} when the user doesn't exist
+ */
 export async function fetchProfile(id: string | number, signal?: AbortSignal): Promise<ProfileDto> {
   const response = await fetch(`${usersUrl()}/${encodeURIComponent(id)}`, { signal });
   // 400: the id is not a number (e.g. /users/abc), so it can't exist either.
@@ -64,6 +69,11 @@ export async function updateProfile(description: string): Promise<ProfileDto> {
   return (await response.json()) as ProfileDto;
 }
 
+/**
+ * Replaces the signed-in user's avatar.
+ * @param file PNG, JPEG or WebP, up to {@link MAX_AVATAR_BYTES}
+ * @throws {VideoApiError} 400 invalid image, 401 no session
+ */
 export async function uploadAvatar(file: File): Promise<ProfileDto> {
   const body = new FormData();
   body.append('file', file);
@@ -74,6 +84,10 @@ export async function uploadAvatar(file: File): Promise<ProfileDto> {
   return (await response.json()) as ProfileDto;
 }
 
+/**
+ * Removes the signed-in user's avatar.
+ * @throws {VideoApiError} 401 no session
+ */
 export async function removeAvatar(): Promise<ProfileDto> {
   const response = await send(`${usersUrl()}/me/avatar`, { method: 'DELETE' });
   if (!response.ok) {

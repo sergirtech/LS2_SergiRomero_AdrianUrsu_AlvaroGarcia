@@ -50,6 +50,8 @@ React 19, TypeScript 5.9, Vite 7, Bootstrap 5, axios. Tests with Jest 30 + Testi
 ## Rules
 
 * Build API and media URLs from `Env.ts`; never hardcode `localhost` URLs in components.
+* Exported API calls, hooks and helpers get a JSDoc comment (what it does, `@param`/`@returns` when not obvious,
+  `@throws` with the error class and statuses). The backend side is in Swagger UI (`docs/api.md`).
 * `mockApi` (`src/testUtils`) answers by the end of the URL; prefix a key with the method (`POST /videos/1/comments`)
   when the same URL has several.
 * Mock HTTP in tests with `jest-fetch-mock` (`fetchMock.resetMocks()` in `beforeEach`); tests must not hit the network.

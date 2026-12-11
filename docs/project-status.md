@@ -200,6 +200,27 @@ light text could not be read).
 Known limits:
 * Not in the E2E suite yet (the suite is in the `feature/e2e-tests` PR, not on `main`).
 
+## Improvement — API documentation (Swagger + JSDoc) · branch `feature/api-docs`
+
+Prompt: [`prompts/18-api-docs.md`](../prompts/18-api-docs.md). Decision: D30 in [`decisions.md`](decisions.md).
+Overview: [`api.md`](api.md).
+
+| Step | Task                                                                                     | Status |
+|------|------------------------------------------------------------------------------------------|--------|
+| B1   | `springdoc-openapi-starter-webmvc-ui` 2.6.0; `/v3/api-docs` and `/swagger-ui.html`, only `/api/**`, generic error responses off | done |
+| B2   | `OpenApiConfig`: title, description (sessions, errors, `/media`), `JSESSIONID` cookie scheme, logout path | done |
+| B3   | Controllers: `@Tag`, `@Operation`, `@ApiResponse` per status, `@SecurityRequirement` on session endpoints, `@Parameter` on query and form fields; `IndexController` and `TestController` hidden | done |
+| B4   | `ApiDocsTest` (document, paths, security, Swagger UI with the `prod` static path); 286 tests, JaCoCo met | done |
+| F1   | JSDoc on the API clients, `useAuth`, `useProfileLists`, `profileStats`, `videoMetadataForm`, `Env.ts`; 175 tests, lint, build | done |
+| D1   | `docs/api.md`, D30, `architecture.md`, `DEVELOPMENT.md`, `AGENTS.md` rules for new endpoints | done |
+| C1   | Swagger UI checked on `docker compose` (port 8080): register, then a protected call | pending |
+| C2   | Prompt approved, PR reviewed, squash merge                                               | pending |
+
+Known limits:
+* Error bodies have no schema in the document (they are `Map`s); their shape is in the description and `api.md`.
+* When `feature/video-likes` is merged, its `VideoLikesController` needs the same annotations and a line in `api.md`.
+* No HTML generated from the JSDoc (TypeDoc not added).
+
 ## Other epics
 
 Done on `main`: base profile page (#6, frontend only: profile data and lists live in `localStorage`, no profile API

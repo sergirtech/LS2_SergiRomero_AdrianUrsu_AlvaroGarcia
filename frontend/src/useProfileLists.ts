@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 
+/** A list of videos the user made on their profile (stored in the browser). */
 export interface UserList {
   id: string;
   name: string;
@@ -21,6 +22,12 @@ const isUserListArray = (value: unknown): value is UserList[] =>
       item.videoIds.every((videoId: unknown) => typeof videoId === 'string')
   );
 
+/**
+ * The signed-in user's video lists, kept in `localStorage` per user (no backend API yet). The actions return false
+ * when the browser can't save them.
+ * @param userId signed-in user's id, or null for a visitor (no lists)
+ * @returns the lists, loading and error states, and create / add / remove / delete actions
+ */
 export const useProfileLists = (userId: number | null) => {
   const [lists, setLists] = useState<UserList[]>([]);
   const [loading, setLoading] = useState(true);
