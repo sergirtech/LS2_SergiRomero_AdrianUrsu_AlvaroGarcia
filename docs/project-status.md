@@ -87,7 +87,7 @@ Known limits:
 * Deleting a video will also have to delete its playlist entries when that branch is merged (comments: done, D23).
 * After a login triggered by `/upload`, the user lands on `/`, not back on `/upload`.
 
-## Epic 5 — Search (US-08) · branch `feature/video-search` · in progress
+## Epic 5 — Search (US-08) · merged to `main` (#14)
 
 Prompt: [`prompts/13-video-search.md`](../prompts/13-video-search.md). Decision: D26 in [`decisions.md`](decisions.md).
 
@@ -102,7 +102,7 @@ Prompt: [`prompts/13-video-search.md`](../prompts/13-video-search.md). Decision:
 | F2   | Frontend tests (coverage thresholds met)                                                 | done   |
 | C1   | Manual check on a copy of the PostgreSQL data (61 videos): "music" 49, "official video" 36 with the phrase first, "%" literal, no match 0, blank = 61 | done |
 | C2   | Manual check of the pages in the browser                                                 | next   |
-| C3   | Prompt approved, PR reviewed, squash merge                                               | pending |
+| C3   | Prompt approved, PR reviewed, squash merge                                               | done (#14) |
 
 Known limits:
 * Substring search: no typo tolerance or plurals ("song" finds "songs", "songs" doesn't find "song"). See D26.
@@ -129,7 +129,7 @@ Known limits:
 * Comments have no date in the UI and the list is not paginated.
 * After a login from the comment prompt, the user lands on `/`, not back on the video (same as `/upload`).
 
-## Epic 6 — Replies and likes (US-10) · branch `feature/comment-replies-likes` · in progress
+## Epic 6 — Replies and likes (US-10) · merged to `main` (#17)
 
 Prompt: [`prompts/12-comment-replies-likes.md`](../prompts/12-comment-replies-likes.md). Decision: D24 in
 [`decisions.md`](decisions.md). Built on the US-09 comments (D23).
@@ -146,7 +146,7 @@ Prompt: [`prompts/12-comment-replies-likes.md`](../prompts/12-comment-replies-li
 | F3   | Frontend tests (119 tests, coverage thresholds met)                                      | done   |
 | C1   | API check on `docker compose` with a fresh PostgreSQL database: two users and a visitor, idempotent likes, 401/404/400, replies and likes kept after a restart | done |
 | C2   | Manual check of the UI in the browser on `docker compose` (Like, Reply, replies toggle, visitor view) | done |
-| C3   | Prompt approved, PR reviewed, squash merge                                               | pending |
+| C3   | Prompt approved, PR reviewed, squash merge                                               | done (#17) |
 
 Known limits:
 * Upgrading an existing US-09 PostgreSQL database was not tested (`ddl-auto=update` adds `parent_id` and
@@ -205,8 +205,25 @@ Known limits:
 Done on `main`: base profile page (#6, frontend only: profile data and lists live in `localStorage`, no profile API
 yet), PostgreSQL setup for `prod` (#5). The profile API arrived with US-03 (#13).
 
-Not started: E2E tests
-(NFR-02), full `docker compose` delivery (NFR-03).
+Full `docker compose` delivery (NFR-03): done, see Epic 1 follow-ups. E2E tests (NFR-02): see below.
+
+## E2E tests (NFR-02) · branch `feature/e2e-tests` · in progress
+
+Prompt: [`prompts/15-e2e-tests.md`](../prompts/15-e2e-tests.md). How to run it: [`e2e/README.md`](../e2e/README.md).
+
+| Step | Task                                                                                     | Status |
+|------|------------------------------------------------------------------------------------------|--------|
+| E1   | `e2e/` Playwright package (Chromium), base URL from `E2E_BASE_URL`, one new user per test | done   |
+| E2   | Specs: auth (US-01/02), catalog, playback and upload (US-04/05/06), search (US-08), comments, replies and likes (US-09/10); 12 tests | done |
+| E3   | Local run against backend `dev` + Vite: 12 passed, and 36/36 with `--repeat-each=3`; the upload test removes its files | done |
+| E4   | CI job `e2e`: `docker compose up --build`, wait for `/api/videos`, run the suite, app logs and report on failure | done |
+| E5   | First green run of the `e2e` job in CI (PostgreSQL, SPA inside the jar)                   | next   |
+| E6   | Prompt approved, PR reviewed, squash merge                                               | pending |
+
+Known limits:
+* Analytics (US-11) and the profile (US-03) are not in the suite yet; Chromium only.
+* Playback is checked through the served file (range request, MP4 signature), not by playing it: Playwright's
+  Chromium has no H.264 decoder.
 
 ## Refactor — hexagonal architecture · merged to `main` (#4)
 
