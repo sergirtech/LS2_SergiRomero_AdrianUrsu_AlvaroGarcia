@@ -87,7 +87,7 @@ describe('ProfilePage', () => {
     expect(screen.getByText("You haven't written a description yet.")).toBeInTheDocument();
   });
 
-  it('only offers the history and favourites shortcuts', async () => {
+  it('only offers the history shortcut', async () => {
     await renderProfile();
 
     const shortcuts = screen.getByRole('navigation', { name: 'Profile shortcuts' });
@@ -95,7 +95,8 @@ describe('ProfilePage', () => {
       within(shortcuts)
         .getAllByRole('link')
         .map((link) => link.textContent)
-    ).toEqual(['Playback history', 'Favourites']);
+    ).toEqual(['Playback history']);
+    expect(screen.queryByRole('link', { name: 'Favourites' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Downloaded videos' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Account' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Help and support' })).not.toBeInTheDocument();
@@ -115,22 +116,26 @@ describe('ProfilePage', () => {
     expect(screen.getByText('History page')).toBeInTheDocument();
   });
 
-  it('shows a placeholder for favourites, which is not ready yet', async () => {
-    await renderProfile();
+  it.each(['/profile/favourites', '/profile/configuration', '/profile/unknown'])(
+    'sends %s, which does not exist, back to the profile',
+    async (path) => {
+      await renderProfile(path);
 
-    fireEvent.click(screen.getByRole('link', { name: 'Favourites' }));
+      expect(screen.getByRole('navigation', { name: 'Profile shortcuts' })).toBeInTheDocument();
+      expect(screen.queryByText('This page will be available soon.')).not.toBeInTheDocument();
+    }
+  );
 
-    expect(screen.getByRole('heading', { name: 'Favourites' })).toBeInTheDocument();
-    expect(screen.getByText('This page will be available soon.')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Back to my profile' })).toHaveAttribute('href', '/profile');
-  });
-
-  it('opens the lists and configuration sections', async () => {
+  it('only has the profile and lists tabs', async () => {
     await renderProfile('/profile/lists');
 
     expect(screen.getByRole('heading', { name: 'Lists' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('link', { name: 'Configuration' }));
-    expect(screen.getByRole('heading', { name: 'Configuration' })).toBeInTheDocument();
+    const tabs = screen.getByRole('navigation', { name: 'Profile sections' });
+    expect(
+      within(tabs)
+        .getAllByRole('link')
+        .map((link) => link.textContent)
+    ).toEqual(['My profile', 'Lists']);
   });
 
   it('shows a sign-in prompt when no user is available', () => {

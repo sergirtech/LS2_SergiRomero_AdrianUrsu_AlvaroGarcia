@@ -25,17 +25,7 @@ interface Props {
 
 const PROFILE_LINKS = [
   { label: 'Playback history', path: '/history', icon: 'M12 8v4l3 2M4.5 7.5A9 9 0 1 1 3 12M3 4v4h4' },
-  {
-    label: 'Favourites',
-    path: '/profile/favourites',
-    icon: 'M20.8 4.6a5.4 5.4 0 0 0-7.6 0L12 5.8l-1.2-1.2a5.4 5.4 0 0 0-7.6 7.6L12 21l8.8-8.8a5.4 5.4 0 0 0 0-7.6Z',
-  },
 ];
-
-const PLACEHOLDER_TITLES: Record<string, string> = {
-  '/profile/favourites': 'Favourites',
-  '/profile/configuration': 'Configuration',
-};
 
 const ProfilePage = ({
   user,
@@ -148,9 +138,6 @@ const ProfilePage = ({
         <NavLink to="/profile/lists" className={({ isActive }) => `pt-profile-tab${isActive ? ' active' : ''}`}>
           Lists
         </NavLink>
-        <NavLink to="/profile/configuration" className={({ isActive }) => `pt-profile-tab${isActive ? ' active' : ''}`}>
-          Configuration
-        </NavLink>
       </nav>
 
       {isProfileHome ? (
@@ -187,11 +174,8 @@ const ProfilePage = ({
           onDeleteList={onDeleteList}
         />
       ) : (
-        <section className="pt-profile-placeholder" aria-live="polite">
-          <h2>{PLACEHOLDER_TITLES[pathname] ?? 'Profile'}</h2>
-          <p>This page will be available soon.</p>
-          <Link to="/profile">Back to my profile</Link>
-        </section>
+        // Any other section (e.g. the removed favourites and configuration pages) goes back to the profile.
+        <Navigate to="/profile" replace />
       )}
     </section>
   );

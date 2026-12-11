@@ -4,11 +4,15 @@ import { getEnv } from './utils/Env';
 export interface AnalyticsTotals {
   videos: number;
   views: number;
+  likes: number;
   comments: number;
   commentLikes: number;
 }
 
-/** Metrics of one of the user's videos. comments includes the replies; commentLikes are the likes of all of them. */
+/**
+ * Metrics of one of the user's videos. likes are the likes of the video (D29); comments includes the replies;
+ * commentLikes are the likes of all of them.
+ */
 export interface VideoAnalyticsDto {
   id: number;
   /** Base name of its files in the video store: the thumbnail is {fileKey}.webp. */
@@ -16,6 +20,7 @@ export interface VideoAnalyticsDto {
   title: string;
   publishedAt: string | null;
   views: number;
+  likes: number;
   comments: number;
   commentLikes: number;
 }
