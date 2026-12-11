@@ -205,7 +205,8 @@ US-08 asks for matches in title, description, etc., ranked by relevance, and let
 US-11 asks for metrics "(e.g. views, comments, likes)" of the user's own videos, and an empty state without uploads.
 * Metrics per video: **views**, **comments** (comments and replies) and **comment likes** (likes of those comments).
   There is no way to like a video in ProTube (the `likeCount` of a video only comes from the videoGrabber, and
-  imported videos have no owner), so "likes" means the likes the video's comments got. Shown as totals plus one row
+  imported videos have no owner), so "likes" means the likes the video's comments got. (Video likes arrived later
+  with D29 and were added as their own metric.) Shown as totals plus one row
   per video, most viewed first (newest first on a tie).
 * Views were never counted before: every uploaded video stayed at 0. Now `WatchPage` sends
   `POST /api/videos/{id}/views` (public, 204, 404 for an unknown video) each time it loads a video, and the backend
@@ -238,6 +239,28 @@ MVP; it is stored in the backend, not in `localStorage` like the profile lists, 
   at the same time, the primary key rejects the second one and it updates instead.
 * Not done: pausing the history, searching in it, or remembering where the video was left.
 
+## D29 — Video likes on top of the imported ones, in their own table (Proposed, improvement)
+The MVP only asks for comment likes (US-10). Liking a video is an improvement ("Rating videos" in `README.md`), and it
+also gives the analytics (US-11) a real "likes" metric: before, D27 had to use the comment likes because there was no
+way to like a video.
+* Only likes, no dislikes: one button, like comment likes. Table `video_like` with primary key (`video_id`, `user_id`)
+  and `liked_at`, deleted by the database with its video or user (`ON DELETE CASCADE`), so a user likes a video at most
+  once, even with a double click.
+* The count shown is the `likeCount` the video brought from the videoGrabber (0 for uploads) **plus** the ProTube
+  likes, the same way views add up on top of the imported ones (D27). It is counted when asked, not stored in
+  `video.like_count`, so it can't drift from the table.
+* Endpoints at `/api/videos/{id}/like`, all answering `{likeCount, liked}` and 404 for an unknown video: `GET` is
+  public (`liked` is false for visitors), `PUT` likes and `DELETE` unlikes with a session (401 otherwise). Both are
+  idempotent, like the comment likes. `GET /api/videos/{id}` keeps returning only the imported `likeCount`: the watch
+  page reads the likes from the new endpoint, which also knows the viewer.
+* The watch page shows the button next to the channel. Visitors see the count as a link to the login page. The count
+  changes only with the backend's answer (not optimistic), so a failed like is never shown.
+* Analytics: each video row and the totals get **Likes** (imported + ProTube, with one grouped query for all the
+  owner's videos), next to comments and comment likes.
+* Not done: a "liked videos" list (the team decided not to build a favourites page), dislikes, likes in the catalog
+  cards.
+
+
 ## D30 — API documentation generated from the code with springdoc-openapi (Proposed, improvement)
 The README lists "Documentation (Swagger, JSDocs etc.)" as an improvement, and the API had grown to ~30 endpoints
 documented only in `project-status.md` and the decisions.
@@ -261,3 +284,4 @@ documented only in `project-status.md` and the decisions.
   show it on hover. No HTML generated from it (TypeDoc), to avoid a new dependency.
 * `ApiDocsTest` checks the document is served, has the main paths, marks the session endpoints and that Swagger UI
   loads with the `prod` static path pattern (`/media/**`).
+

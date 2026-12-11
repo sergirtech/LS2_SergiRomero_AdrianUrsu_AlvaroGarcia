@@ -26,6 +26,10 @@ public record ChannelAnalytics(List<VideoStats> videos) {
         return sum(VideoStats::views);
     }
 
+    public long totalLikes() {
+        return sum(VideoStats::likes);
+    }
+
     public long totalComments() {
         return sum(VideoStats::comments);
     }

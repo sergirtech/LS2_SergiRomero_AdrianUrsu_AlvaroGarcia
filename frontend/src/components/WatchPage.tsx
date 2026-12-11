@@ -7,6 +7,7 @@ import { fetchVideo, VideoNotFoundError, type VideoDetailDto } from '../videosAp
 import { recordView } from '../analyticsApi';
 import { recordWatch } from '../historyApi';
 import CommentsSection from './CommentsSection';
+import VideoLikeButton from './VideoLikeButton';
 import VideoGrid from './VideoGrid';
 
 type VideoState = 'loading' | 'ready' | 'not-found' | 'error';
@@ -102,11 +103,14 @@ const WatchPage = () => {
               {video.author}
             </Link>
           )}
-          {user && video.ownerId === user.id && (
-            <Link to={`/my-videos?edit=${video.id}`} className="btn btn-outline-secondary btn-sm">
-              Edit video
-            </Link>
-          )}
+          <div className="pt-watch-actions">
+            <VideoLikeButton videoId={video.id} signedIn={user !== null} />
+            {user && video.ownerId === user.id && (
+              <Link to={`/my-videos?edit=${video.id}`} className="btn btn-outline-secondary btn-sm">
+                Edit video
+              </Link>
+            )}
+          </div>
         </div>
 
         {(video.category || video.description || video.tags.length > 0) && (

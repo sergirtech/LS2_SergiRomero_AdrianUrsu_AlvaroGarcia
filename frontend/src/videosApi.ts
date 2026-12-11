@@ -50,7 +50,7 @@ export interface CommentDto {
   replies: CommentDto[];
 }
 
-/** Likes of a comment after liking or unliking it (US-10). */
+/** Likes of a comment (US-10) or a video (D29), and whether the signed-in user likes it. */
 export interface LikeDto {
   likeCount: number;
   liked: boolean;
@@ -272,6 +272,30 @@ export async function setCommentLike(commentId: number, like: boolean): Promise<
   const response = await send(`${commentsUrl()}/${commentId}/like`, { method: like ? 'PUT' : 'DELETE' });
   if (!response.ok) {
     throw await failure(response, like ? 'Could not like the comment' : 'Could not remove the like');
+  }
+  return (await response.json()) as LikeDto;
+}
+
+/** Likes of a video (imported + ProTube likes) and whether the viewer likes it; public, liked is false for visitors. */
+export async function fetchVideoLikes(videoId: number, signal?: AbortSignal): Promise<LikeDto> {
+  let response: Response;
+  try {
+    response = await fetch(`${videosUrl()}/${videoId}/like`, { credentials: 'include', signal });
+  } catch (error) {
+    if (signal?.aborted) throw error;
+    throw new VideoApiError(0, 'Could not reach the server. Try again later.');
+  }
+  if (!response.ok) {
+    throw await failure(response, 'Could not load the likes');
+  }
+  return (await response.json()) as LikeDto;
+}
+
+/** Likes (PUT) or unlikes (DELETE) a video; both can be repeated safely. */
+export async function setVideoLike(videoId: number, like: boolean): Promise<LikeDto> {
+  const response = await send(`${videosUrl()}/${videoId}/like`, { method: like ? 'PUT' : 'DELETE' });
+  if (!response.ok) {
+    throw await failure(response, like ? 'Could not like the video' : 'Could not remove the like');
   }
   return (await response.json()) as LikeDto;
 }

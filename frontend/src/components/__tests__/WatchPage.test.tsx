@@ -162,4 +162,63 @@ describe('WatchPage', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Could not load the video (HTTP 500).');
   });
+
+  describe('video likes (D29)', () => {
+    it('shows the likes and lets a signed-in user like and unlike the video', async () => {
+      api({
+        '/videos/1/like': { likeCount: 1200, liked: false },
+        'PUT /videos/1/like': { likeCount: 1201, liked: true },
+        'DELETE /videos/1/like': { likeCount: 1200, liked: false },
+      });
+      await renderWatchPage();
+
+      const like = await screen.findByRole('button', { name: 'Like this video' });
+      expect(like).toHaveAttribute('aria-pressed', 'false');
+      expect(like).toHaveTextContent('1.2K');
+
+      fireEvent.click(like);
+      const remove = await screen.findByRole('button', { name: 'Remove like' });
+      expect(remove).toHaveAttribute('aria-pressed', 'true');
+      expect(screen.getByText('1201 likes')).toBeInTheDocument();
+      const put = fetchMock.mock.calls.find(
+        ([url, init]) => init?.method === 'PUT' && String(url).endsWith('/videos/1/like')
+      );
+      expect(put?.[1]?.credentials).toBe('include');
+
+      fireEvent.click(remove);
+      expect(await screen.findByRole('button', { name: 'Like this video' })).toHaveAttribute('aria-pressed', 'false');
+      expect(screen.getByText('1200 likes')).toBeInTheDocument();
+    });
+
+    it('keeps the like as it was and explains why when saving fails', async () => {
+      api({
+        '/videos/1/like': { likeCount: 1, liked: false },
+        'PUT /videos/1/like': reply(500, { message: 'Server error' }),
+      });
+      await renderWatchPage();
+
+      fireEvent.click(await screen.findByRole('button', { name: 'Like this video' }));
+
+      expect(await screen.findByRole('alert')).toHaveTextContent('Server error');
+      expect(screen.getByRole('button', { name: 'Like this video' })).toBeEnabled();
+      expect(screen.getByText('1 like')).toBeInTheDocument();
+    });
+
+    it('sends visitors to log in to like the video', async () => {
+      api({ '/auth/me': reply(401), '/videos/1/like': { likeCount: 3, liked: false } });
+      await renderWatchPage();
+
+      const link = await screen.findByRole('link', { name: /3 likes/ });
+      expect(link).toHaveAttribute('href', '/login');
+      expect(screen.queryByRole('button', { name: 'Like this video' })).not.toBeInTheDocument();
+    });
+
+    it('hides the likes when they cannot be loaded', async () => {
+      api({ '/videos/1/like': reply(500) });
+      await renderWatchPage();
+
+      expect(await screen.findByLabelText('Featured video')).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Like this video' })).not.toBeInTheDocument();
+    });
+  });
 });

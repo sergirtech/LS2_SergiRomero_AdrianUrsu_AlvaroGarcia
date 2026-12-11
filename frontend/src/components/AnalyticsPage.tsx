@@ -15,7 +15,7 @@ const formatDate = (iso: string | null) =>
 const barWidth = (views: number, maxViews: number) =>
   maxViews === 0 || views === 0 ? 0 : Math.max(3, Math.round((views / maxViews) * 100));
 
-/** US-11: views, comments and comment likes of the signed-in user's videos. Visitors are sent to log in. */
+/** US-11: views, likes, comments and comment likes of the signed-in user's videos. Visitors are sent to log in. */
 const AnalyticsPage = () => {
   const { user, status: authStatus } = useAuth();
   const [analytics, setAnalytics] = useState<AnalyticsDto | null>(null);
@@ -84,6 +84,7 @@ const AnalyticsPage = () => {
     const cards = [
       { label: 'Videos', value: totals.videos },
       { label: 'Views', value: totals.views },
+      { label: 'Likes', value: totals.likes },
       { label: 'Comments', value: totals.comments },
       { label: 'Comment likes', value: totals.commentLikes },
     ];
@@ -120,6 +121,10 @@ const AnalyticsPage = () => {
                 <div>
                   <dt>Views</dt>
                   <dd>{formatNumber(video.views)}</dd>
+                </div>
+                <div>
+                  <dt>Likes</dt>
+                  <dd>{formatNumber(video.likes)}</dd>
                 </div>
                 <div>
                   <dt>Comments</dt>

@@ -13,7 +13,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ChannelAnalyticsTest {
 
     private static VideoStats stats(long id, long views, long comments, long commentLikes) {
-        return new VideoStats(id, "key-" + id, "Video " + id, Instant.EPOCH, views, comments, commentLikes);
+        return stats(id, views, 0, comments, commentLikes);
+    }
+
+    private static VideoStats stats(long id, long views, long likes, long comments, long commentLikes) {
+        return new VideoStats(id, "key-" + id, "Video " + id, Instant.EPOCH, views, likes, comments, commentLikes);
     }
 
     @Test
@@ -26,9 +30,10 @@ class ChannelAnalyticsTest {
 
     @Test
     void addsUpTheTotals() {
-        ChannelAnalytics analytics = new ChannelAnalytics(List.of(stats(1, 5, 2, 1), stats(2, 9, 3, 4)));
+        ChannelAnalytics analytics = new ChannelAnalytics(List.of(stats(1, 5, 6, 2, 1), stats(2, 9, 1, 3, 4)));
 
         assertEquals(14, analytics.totalViews());
+        assertEquals(7, analytics.totalLikes());
         assertEquals(5, analytics.totalComments());
         assertEquals(5, analytics.totalCommentLikes());
         assertFalse(analytics.isEmpty());
@@ -40,6 +45,7 @@ class ChannelAnalyticsTest {
 
         assertTrue(analytics.isEmpty());
         assertEquals(0, analytics.totalViews());
+        assertEquals(0, analytics.totalLikes());
         assertEquals(0, analytics.totalComments());
         assertEquals(0, analytics.totalCommentLikes());
     }
