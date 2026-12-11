@@ -223,7 +223,7 @@ light text could not be read).
 Known limits:
 * Not in the E2E suite yet.
 
-## Improvement — Video likes · branch `feature/video-likes` · in progress
+## Improvement — Video likes · branch `feature/video-likes` · PR #23, waiting for review
 
 Prompt: [`prompts/17-video-likes.md`](../prompts/17-video-likes.md). Decision: D29 in [`decisions.md`](decisions.md).
 
@@ -238,8 +238,8 @@ Prompt: [`prompts/17-video-likes.md`](../prompts/17-video-likes.md). Decision: D
 | F2   | `AnalyticsPage`: "Likes" card and column                                                 | done   |
 | F3   | Profile: "Favourites" shortcut, "Configuration" tab and the "available soon" placeholder removed (team decision: those pages won't be built); unknown `/profile/...` goes to `/profile` | done |
 | F4   | Frontend tests (181 tests, coverage thresholds met), lint, build                         | done   |
-| C1   | Browser check (light, dark, mobile)                                                       | pending |
-| C2   | Prompt approved, PR reviewed, squash merge                                               | pending |
+| C1   | Browser check (light, dark, mobile)                                                       | done    |
+| C2   | Prompt approved, PR reviewed, squash merge                                               | in review (#23) |
 
 Known limits:
 * Not in the E2E suite. No dislikes, no "liked videos" list, no likes on the catalog cards.
