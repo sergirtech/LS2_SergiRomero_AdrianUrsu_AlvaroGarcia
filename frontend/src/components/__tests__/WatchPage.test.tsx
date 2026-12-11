@@ -76,6 +76,29 @@ describe('WatchPage', () => {
     expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith('/views'))).toBe(false);
   });
 
+  it("adds the video to a signed-in user's history", async () => {
+    api({ 'PUT /history/1': reply(204) });
+    await renderWatchPage();
+
+    expect(await screen.findByLabelText('Featured video')).toBeInTheDocument();
+    const watches = fetchMock.mock.calls.filter(([url]) => String(url).endsWith('/history/1'));
+    expect(watches).toHaveLength(1);
+    expect(watches[0][1]).toMatchObject({ method: 'PUT', credentials: 'include' });
+  });
+
+  it('keeps no history for visitors or unknown videos', async () => {
+    api({ '/auth/me': reply(401) });
+    await renderWatchPage();
+    expect(await screen.findByLabelText('Featured video')).toBeInTheDocument();
+
+    fetchMock.resetMocks();
+    api({ '/videos/1': reply(404) });
+    await renderWatchPage();
+    expect(await screen.findByRole('heading', { name: 'Video not found' })).toBeInTheDocument();
+
+    expect(fetchMock.mock.calls.some(([url]) => String(url).includes('/history'))).toBe(false);
+  });
+
   it('lets a signed-in user add a comment (US-09)', async () => {
     api({ 'POST /videos/1/comments': reply(201, videoComment(2, 'My comment', 'ana')) });
     await renderWatchPage();

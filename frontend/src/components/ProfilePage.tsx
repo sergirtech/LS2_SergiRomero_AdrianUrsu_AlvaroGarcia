@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, NavLink, useLocation } from 'react-router';
+import { Link, Navigate, NavLink, useLocation } from 'react-router';
 import logo from '../assets/logo/tubeEnjoyersLogo.svg';
 import type { User } from '../useAuth';
 import { useUserProfile } from '../useUserProfile';
@@ -24,28 +24,16 @@ interface Props {
 }
 
 const PROFILE_LINKS = [
-  { label: 'Playback history', path: '/profile/history', icon: 'M12 8v4l3 2M4.5 7.5A9 9 0 1 1 3 12M3 4v4h4' },
-  { label: 'Downloaded videos', path: '/profile/downloads', icon: 'M12 3v12m0 0 5-5m-5 5-5-5M4 19h16' },
+  { label: 'Playback history', path: '/history', icon: 'M12 8v4l3 2M4.5 7.5A9 9 0 1 1 3 12M3 4v4h4' },
   {
     label: 'Favourites',
     path: '/profile/favourites',
     icon: 'M20.8 4.6a5.4 5.4 0 0 0-7.6 0L12 5.8l-1.2-1.2a5.4 5.4 0 0 0-7.6 7.6L12 21l8.8-8.8a5.4 5.4 0 0 0 0-7.6Z',
   },
-  { label: 'Account', path: '/profile/account', icon: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-8 9a8 8 0 0 1 16 0' },
-  {
-    label: 'Help and support',
-    path: '/profile/help',
-    icon: 'M9.1 9a3 3 0 1 1 5.7 1.4c-.8 1.2-2.8 1.6-2.8 3.6M12 17.5v.1M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z',
-  },
 ];
 
 const PLACEHOLDER_TITLES: Record<string, string> = {
-  '/profile/history': 'Playback history',
-  '/profile/downloads': 'Downloaded videos',
   '/profile/favourites': 'Favourites',
-  '/profile/account': 'Account',
-  '/profile/help': 'Help and support',
-  '/profile/lists': 'Lists',
   '/profile/configuration': 'Configuration',
 };
 
@@ -183,6 +171,9 @@ const ProfilePage = ({
             </Link>
           ))}
         </nav>
+      ) : pathname === '/profile/history' ? (
+        // Old address of the history, before it had its own page.
+        <Navigate to="/history" replace />
       ) : pathname === '/profile/lists' ? (
         <ProfileListsPage
           lists={lists}

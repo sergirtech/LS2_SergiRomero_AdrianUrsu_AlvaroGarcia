@@ -220,3 +220,20 @@ US-11 asks for metrics "(e.g. views, comments, likes)" of the user's own videos,
   with a link to upload, never an error.
 * The frontend keeps the analytics calls in their own `analyticsApi.ts`, so it doesn't touch `videosApi.ts`, which
   US-03 and US-08 also changed.
+
+## D28 — Watch history in the database, one entry per user and video (Proposed, improvement)
+The sidebar "History" and the profile "Playback history" were placeholders. The history is an improvement beyond the
+MVP; it is stored in the backend, not in `localStorage` like the profile lists, so it follows the user to any browser.
+* Table `watch_history` with primary key (`user_id`, `video_id`) and `watched_at`. Watching a video again only updates
+  `watched_at`, so the list never repeats a video and moves it to the top, like other video sites. Entries are deleted
+  by the database with their user or video (`ON DELETE CASCADE`).
+* Recorded by the watch page with its own call, `PUT /api/history/{videoId}` (session, 204, 404 for an unknown video),
+  only for signed-in users. PUT because sending it twice gives the same result. The public
+  `POST /api/videos/{id}/views` (D27) stays as it was, so visitors' views still count and the two features don't
+  depend on each other.
+* `GET /api/history?page=&size=` returns the entries last watched first (20 per page, at most 50), each with the video
+  summary and `watchedAt`; the page groups them by day in the user's time zone. `DELETE /api/history/{videoId}`
+  removes one video and `DELETE /api/history` clears everything; both answer 204 even if there was nothing to delete.
+* The adapter first tries one `UPDATE` and only inserts when the video is new in the history; if two requests insert
+  at the same time, the primary key rejects the second one and it updates instead.
+* Not done: pausing the history, searching in it, or remembering where the video was left.

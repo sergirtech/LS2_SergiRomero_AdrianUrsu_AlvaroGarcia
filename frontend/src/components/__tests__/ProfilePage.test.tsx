@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import fetchMock from 'jest-fetch-mock';
 import { MemoryRouter, Route, Routes } from 'react-router';
@@ -33,6 +33,7 @@ describe('ProfilePage', () => {
               />
             }
           />
+          <Route path="/history" element={<p>History page</p>} />
         </Routes>
       </MemoryRouter>
     );
@@ -86,12 +87,40 @@ describe('ProfilePage', () => {
     expect(screen.getByText("You haven't written a description yet.")).toBeInTheDocument();
   });
 
-  it('navigates to a placeholder screen from a profile shortcut', async () => {
+  it('only offers the history and favourites shortcuts', async () => {
+    await renderProfile();
+
+    const shortcuts = screen.getByRole('navigation', { name: 'Profile shortcuts' });
+    expect(
+      within(shortcuts)
+        .getAllByRole('link')
+        .map((link) => link.textContent)
+    ).toEqual(['Playback history', 'Favourites']);
+    expect(screen.queryByRole('link', { name: 'Downloaded videos' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Account' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Help and support' })).not.toBeInTheDocument();
+  });
+
+  it('opens the history page from its shortcut', async () => {
     await renderProfile();
 
     fireEvent.click(screen.getByRole('link', { name: 'Playback history' }));
 
-    expect(screen.getByRole('heading', { name: 'Playback history' })).toBeInTheDocument();
+    expect(screen.getByText('History page')).toBeInTheDocument();
+  });
+
+  it('sends the old profile history address to the history page', async () => {
+    await renderProfile('/profile/history');
+
+    expect(screen.getByText('History page')).toBeInTheDocument();
+  });
+
+  it('shows a placeholder for favourites, which is not ready yet', async () => {
+    await renderProfile();
+
+    fireEvent.click(screen.getByRole('link', { name: 'Favourites' }));
+
+    expect(screen.getByRole('heading', { name: 'Favourites' })).toBeInTheDocument();
     expect(screen.getByText('This page will be available soon.')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Back to my profile' })).toHaveAttribute('href', '/profile');
   });

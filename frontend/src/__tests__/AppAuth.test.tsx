@@ -244,6 +244,7 @@ describe('App authentication', () => {
       '/auth/me': ana,
       '/videos?page=0&size=12': videoPage([]),
       '/videos/mine?page=0&size=12': videoPage([]),
+      '/history?page=0&size=20': { items: [], page: 0, size: 20, totalItems: 0, hasNext: false },
     });
     await renderApp('/watch/1');
     const sidebar = within(screen.getByRole('navigation', { name: 'Main' }));
@@ -255,7 +256,8 @@ describe('App authentication', () => {
     expect(screen.getByRole('heading', { name: 'My videos' })).toBeInTheDocument();
 
     fireEvent.click(sidebar.getByRole('link', { name: 'History' }));
-    expect(screen.getByRole('heading', { name: 'Playback history' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'History' })).toBeInTheDocument();
+    expect(await screen.findByText('Videos you watch will show up here.')).toBeInTheDocument();
 
     fireEvent.click(sidebar.getByRole('link', { name: 'Home' }));
     expect(await screen.findByRole('heading', { name: 'Recommended' })).toBeInTheDocument();

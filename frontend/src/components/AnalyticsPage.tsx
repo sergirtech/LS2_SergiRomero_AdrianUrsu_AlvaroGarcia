@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, Navigate } from 'react-router';
 import { useAuth } from '../useAuth';
-import { getEnv } from '../utils/Env';
 import { fetchAnalytics, type AnalyticsDto } from '../analyticsApi';
+import VideoThumbnail from './VideoThumbnail';
 
 type Status = 'loading' | 'ready' | 'error';
 
@@ -14,28 +14,6 @@ const formatDate = (iso: string | null) =>
 /** Width of a video's views bar, relative to the most viewed one. A video with views always shows a sliver. */
 const barWidth = (views: number, maxViews: number) =>
   maxViews === 0 || views === 0 ? 0 : Math.max(3, Math.round((views / maxViews) * 100));
-
-/** Thumbnail from the video store, or the play-icon placeholder of the video cards when it's missing. */
-const AnalyticsThumbnail = ({ fileKey }: { fileKey: string }) => {
-  const [failed, setFailed] = useState(false);
-  if (failed) {
-    return (
-      <div className="pt-thumb-placeholder" data-testid="thumb-placeholder">
-        <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
-          <path d="M8 5v14l11-7z" fill="currentColor" />
-        </svg>
-      </div>
-    );
-  }
-  return (
-    <img
-      src={`${getEnv().MEDIA_BASE_URL}/${encodeURIComponent(fileKey)}.webp`}
-      alt=""
-      loading="lazy"
-      onError={() => setFailed(true)}
-    />
-  );
-};
 
 /** US-11: views, comments and comment likes of the signed-in user's videos. Visitors are sent to log in. */
 const AnalyticsPage = () => {
@@ -126,7 +104,7 @@ const AnalyticsPage = () => {
           {analytics.videos.map((video, index) => (
             <li key={video.id} className="pt-analytics-row">
               <Link to={`/watch/${video.id}`} className="pt-analytics-thumb" tabIndex={-1} aria-hidden="true">
-                <AnalyticsThumbnail fileKey={video.fileKey} />
+                <VideoThumbnail fileKey={video.fileKey} />
                 <span className="pt-analytics-rank">#{index + 1}</span>
               </Link>
               <div className="pt-analytics-info">
