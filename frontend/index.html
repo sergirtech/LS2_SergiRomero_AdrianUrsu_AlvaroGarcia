@@ -5,6 +5,12 @@
     <link rel="icon" type="image/png" href="/protube-imago-removebg-preview.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>ProTube</title>
+    <script>
+      // Apply the saved theme before the first paint so a reload doesn't flash the light theme (see useDarkMode.ts).
+      try {
+        if (localStorage.getItem('protube-theme') === 'dark') document.documentElement.dataset.bsTheme = 'dark';
+      } catch {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

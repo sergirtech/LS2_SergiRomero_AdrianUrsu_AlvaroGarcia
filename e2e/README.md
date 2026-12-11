@@ -8,6 +8,7 @@ Playwright tests of ProTube's golden paths, run in a real browser (Chromium) aga
 | `videos.spec.ts`   | US-04/05/06: open a video from the home page, player file served, not-found state, upload an MP4 and watch it, visitors sent to sign in |
 | `search.spec.ts`   | US-08: search by title, empty results, search from another page                     |
 | `comments.spec.ts` | US-09/10: visitor prompt, comment, reply and like, all kept after a reload          |
+| `a11y.spec.ts`     | Accessibility: axe (WCAG 2.1 A/AA) on home, login, register, watch, upload, my videos, profile and analytics, in light and dark theme; fails on serious/critical violations |
 
 Every test registers its own user with a unique email, so the suite runs on a fresh database and again on one that
 already has data. The upload test deletes its video at the end (uploads are written to the video store folder).

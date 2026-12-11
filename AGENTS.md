@@ -63,8 +63,8 @@ A second job (`e2e`) starts the app with `docker compose` and runs the Playwrigh
 ## Definition of Done
 
 * Acceptance criteria of the user story in `REQUIREMENT.md` are met.
-* New/changed code has tests; backend JaCoCo thresholds pass (≥50% lines per class, ≥75% instructions/lines/methods
-  overall).
+* New/changed code has tests; coverage thresholds pass: backend JaCoCo ≥50% lines per class and ≥90%
+  instructions/lines/methods/branches overall; frontend Jest ≥90% over all of `src/`.
 * `.\mvnw.cmd clean verify` and frontend `npm run build`, `npm run test`, `npm run lint` all pass locally and in CI.
 * PR reviewed and approved by at least one teammate.
 * If AI was used, the prompt is committed in `prompts/` and referenced in the commit.

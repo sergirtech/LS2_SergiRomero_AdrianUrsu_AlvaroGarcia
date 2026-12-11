@@ -11,4 +11,4 @@ applyTo: "frontend/src/**/*.{ts,tsx,css}"
 * Every new component gets a test in `src/components/__tests__/<Component>.test.tsx` using Testing Library
   (`render`, `screen`, `fireEvent`). Query by role or label, not by CSS class, when possible.
 * No network in tests: mock HTTP with `jest-fetch-mock`. `Env.ts` is already mocked globally in `jest.setup.ts`.
-* Jest requires ≥75% global coverage; `npm run build`, `npm run test` and `npm run lint` must pass.
+* Jest requires ≥90% global coverage over all of `src/`; `npm run build`, `npm run test` and `npm run lint` must pass.

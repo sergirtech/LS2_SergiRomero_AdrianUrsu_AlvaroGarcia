@@ -68,6 +68,8 @@ const ReplyForm = ({ replyingTo, onSend, onCancel }: ReplyFormProps) => {
         placeholder="Add a reply..."
         maxLength={MAX_COMMENT_LENGTH}
         readOnly={sending}
+        // The box only appears after the user clicks "Reply", so moving focus into it is expected, not a surprise.
+        // eslint-disable-next-line jsx-a11y/no-autofocus
         autoFocus
       />
       <button type="button" className="pt-comment-cancel" onClick={onCancel} disabled={sending}>

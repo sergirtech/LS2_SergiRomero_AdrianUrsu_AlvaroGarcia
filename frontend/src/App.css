@@ -7,6 +7,10 @@
   --pt-text: #2e294e;
   --pt-muted: rgba(46, 41, 78, 0.72);
   --pt-accent: #ffd400;
+  /* Text on the yellow accent: dark in both themes (the light theme text is ~1.1:1 on yellow). */
+  --pt-accent-text: #2e294e;
+  /* Focus ring colour: the yellow accent is ~1.3:1 on the light background, below WCAG's 3:1 for focus indicators. */
+  --pt-focus: #2e294e;
   --pt-navbar-h: 60px;
   --pt-sidebar-w: 220px;
   --pt-profile-avatar-ring: #fff;
@@ -20,6 +24,53 @@ html[data-bs-theme='dark'] {
   --pt-border: rgba(234, 222, 218, 0.2);
   --pt-text: #eadeda;
   --pt-muted: rgba(234, 222, 218, 0.72);
+  --pt-focus: #ffd400;
+}
+
+/*
+ * WCAG AA contrast (4.5:1 for text) on our backgrounds; checked by axe in e2e/tests/a11y.spec.ts.
+ * Bootstrap's CSS loads after this file (main.tsx), so these selectors are one step more specific than its own.
+ */
+/* Bootstrap's default link blue is 3.4:1 on the light background; its darker shade is ~4.9:1. */
+html:not([data-bs-theme='dark']) {
+  --bs-link-color: #0a58ca;
+  --bs-link-color-rgb: 10, 88, 202;
+  --bs-link-hover-color: #084298;
+  --bs-link-hover-color-rgb: 8, 66, 152;
+}
+
+/* Bootstrap's grey (#6c757d) is 3.6:1 on the light background and 2.9:1 on the dark one: use the theme text colour. */
+.pt-app .btn-outline-secondary {
+  --bs-btn-color: var(--pt-text);
+  --bs-btn-border-color: var(--pt-muted);
+  --bs-btn-hover-color: var(--pt-bg);
+  --bs-btn-hover-bg: var(--pt-text);
+  --bs-btn-hover-border-color: var(--pt-text);
+  --bs-btn-active-color: var(--pt-bg);
+  --bs-btn-active-bg: var(--pt-text);
+  --bs-btn-active-border-color: var(--pt-text);
+  --bs-btn-disabled-color: var(--pt-muted);
+  --bs-btn-disabled-border-color: var(--pt-border);
+}
+
+/* Keyboard focus is always visible, in both themes. */
+:focus-visible {
+  outline: 2px solid var(--pt-focus);
+  outline-offset: 2px;
+}
+
+/* "Skip to content": hidden until it receives keyboard focus (Bootstrap's visually-hidden-focusable). */
+.pt-skip-link:focus {
+  position: fixed !important;
+  top: 8px;
+  left: 8px;
+  z-index: 2000;
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: var(--pt-surface-2);
+  color: var(--pt-surface-2-text);
+  font-weight: 600;
+  text-decoration: none;
 }
 
 body {
@@ -128,8 +179,8 @@ html[data-bs-theme='dark'] .pt-icon-btn:hover img {
 }
 
 .pt-search .form-control:focus {
-  border-color: var(--pt-accent);
-  box-shadow: none;
+  border-color: var(--pt-focus);
+  box-shadow: inset 0 0 0 1px var(--pt-focus);
 }
 
 .pt-search .form-control::placeholder {
@@ -192,11 +243,12 @@ html[data-bs-theme='dark'] .pt-icon-btn:hover img {
 
 .pt-sidebar-item.active {
   background: var(--pt-accent);
+  color: var(--pt-accent-text);
   font-weight: 600;
 }
 
 .pt-sidebar-item.active svg {
-  color: var(--pt-text);
+  color: var(--pt-accent-text);
 }
 
 .pt-sidebar-collapsed {
@@ -211,6 +263,11 @@ html[data-bs-theme='dark'] .pt-icon-btn:hover img {
   flex: 1;
   min-width: 0;
   padding: 24px;
+}
+
+/* The skip link focuses <main> (tabIndex -1) only to move the reading position; it needs no ring. */
+.pt-main:focus {
+  outline: none;
 }
 
 .pt-section-title {
@@ -443,7 +500,8 @@ html[data-bs-theme='dark'] .pt-icon-btn:hover img {
 }
 
 .pt-comment-form input:focus {
-  border-bottom-color: var(--pt-accent);
+  border-bottom-color: var(--pt-focus);
+  box-shadow: 0 1px 0 var(--pt-focus);
 }
 
 .pt-comment-form button {
@@ -1126,8 +1184,8 @@ html[data-bs-theme='dark'] .pt-icon-btn:hover img {
 
 .pt-list-create-form input:focus,
 .pt-list-add-form select:focus {
-  border-color: var(--pt-accent);
-  outline: 2px solid color-mix(in srgb, var(--pt-accent) 30%, transparent);
+  border-color: var(--pt-focus);
+  outline: 2px solid var(--pt-focus);
 }
 
 .pt-list-primary {

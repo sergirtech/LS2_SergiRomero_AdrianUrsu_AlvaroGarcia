@@ -261,3 +261,19 @@ describe('App authentication', () => {
     expect(await screen.findByRole('heading', { name: 'Recommended' })).toBeInTheDocument();
   });
 });
+
+describe('App skip link', () => {
+  beforeEach(() => fetchMock.resetMocks());
+
+  it('is the first focusable element and moves focus to the main content', async () => {
+    mockApi({ '/auth/me': reply(401), '/videos?page=0&size=12': videoPage([]) });
+    await renderApp('/');
+
+    const skipLink = screen.getByRole('link', { name: 'Skip to content' });
+    expect(document.querySelector('a, button, input')).toBe(skipLink);
+
+    fireEvent.click(skipLink);
+
+    expect(screen.getByRole('main')).toHaveFocus();
+  });
+});

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Route, Routes, useNavigate } from 'react-router';
 import './App.css';
 import { useAuth } from './useAuth';
@@ -18,6 +18,7 @@ import { PROFILE_STATS_CHANGE_EVENT, type ProfileStats, type ProfileStatsChange 
 import { useProfileLists } from './useProfileLists';
 import { useVideos } from './useVideos';
 import { useDebouncedValue } from './useDebouncedValue';
+import { useDarkMode } from './useDarkMode';
 import { fetchVideoPage } from './videosApi';
 
 // Fixed sample for the profile lists until US-03 reads the catalog from the API.
@@ -69,15 +70,12 @@ const applyStatChange = (current: number, change: number | undefined): number =>
 function App() {
   const [query, setQuery] = useState('');
   const [sidebarOpen, setSidebarOpen] = useState(true);
-  const [darkMode, setDarkMode] = useState(false);
+  const [darkMode, setDarkMode] = useDarkMode();
   const [profileStats, setProfileStats] = useState<ProfileStats>({ lists: 0, followers: 0 });
   const { user, status, logout } = useAuth();
   const profileLists = useProfileLists(user?.id ?? null);
   const navigate = useNavigate();
-
-  useEffect(() => {
-    document.documentElement.dataset.bsTheme = darkMode ? 'dark' : 'light';
-  }, [darkMode]);
+  const mainRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const handleProfileStatsChange = (event: Event) => {
@@ -102,6 +100,17 @@ function App() {
 
   return (
     <div className="pt-app">
+      {/* First tab stop: lets keyboard users skip the navbar and sidebar. Focus is moved by hand so the URL stays clean. */}
+      <a
+        className="visually-hidden-focusable pt-skip-link"
+        href="#main-content"
+        onClick={(event) => {
+          event.preventDefault();
+          mainRef.current?.focus();
+        }}
+      >
+        Skip to content
+      </a>
       <Navbar
         query={query}
         onQueryChange={setQuery}
@@ -115,7 +124,7 @@ function App() {
       />
       <div className="pt-layout">
         <Sidebar open={sidebarOpen} />
-        <main className="pt-main">
+        <main id="main-content" className="pt-main" ref={mainRef} tabIndex={-1}>
           <Routes>
             <Route path="/" element={<ContentApp query={query} />} />
             <Route path="/watch/:videoId" element={<WatchPage />} />

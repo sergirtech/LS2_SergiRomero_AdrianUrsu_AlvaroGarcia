@@ -89,7 +89,7 @@ Tests mirror the main package under `src/test/java/...` with the `*Test` suffix 
   test is expected.
 * `@SpringBootTest` needs `pro_tube.store.dir` and `pro_tube.load_initial_data=false` passed as properties (see
   `ProtubeBackApplicationTests`).
-* JaCoCo fails the build below 50% line coverage per class or 75% instruction/line/method coverage overall.
+* JaCoCo fails the build below 50% line coverage per class or 90% instruction/line/method/branch coverage overall.
 
 ## Formatting
 

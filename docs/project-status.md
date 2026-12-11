@@ -183,6 +183,15 @@ yet), PostgreSQL setup for `prod` (#5). The profile API arrived with US-03 (#13)
 
 Full `docker compose` delivery (NFR-03): done, see Epic 1 follow-ups. E2E tests (NFR-02): see below.
 
+## Minor fixes · branch `fix-minor-errors` · in progress
+
+| Step | Task                                                                                     | Status |
+|------|------------------------------------------------------------------------------------------|--------|
+| M1   | Dark mode kept after a reload (`useDarkMode` + `localStorage`, applied before first paint) | done   |
+| M2   | 90% coverage enforced: JaCoCo bundle limits (instr./line/method/branch) and Jest thresholds at 90%, Jest measures all of `src/` | done |
+| M3   | a11y: `eslint-plugin-jsx-a11y` in lint; axe E2E spec (8 pages × 2 themes); skip link; visible focus (`--pt-focus`); contrast fixes (active sidebar item in dark, outline-secondary buttons, links in light); no nested `<main>` on the watch page | done |
+| M4   | PR reviewed, squash merge                                                                | pending |
+
 ## E2E tests (NFR-02) · branch `feature/e2e-tests` · in progress
 
 Prompt: [`prompts/15-e2e-tests.md`](../prompts/15-e2e-tests.md). How to run it: [`e2e/README.md`](../e2e/README.md).

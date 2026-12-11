@@ -38,7 +38,12 @@ React 19, TypeScript 5.9, Vite 7, Bootstrap 5, axios. Tests with Jest 30 + Testi
 
 ## Styling
 
-* Bootstrap 5 in dark mode (`data-bs-theme="dark"` on `<html>` in `index.html`) plus custom styles in `src/App.css`.
+* Bootstrap 5 plus custom styles in `src/App.css`. Light/dark theme is `data-bs-theme` on `<html>`, set by
+  `useDarkMode` and saved in `localStorage` (`protube-theme`); an inline script in `index.html` applies it before the
+  first paint.
+* Accessibility: `eslint-plugin-jsx-a11y` (recommended rules) runs in `npm run lint`, and `e2e/tests/a11y.spec.ts`
+  runs axe on every main page in both themes. Text needs 4.5:1 contrast on `--pt-bg`; use `--pt-focus` for focus
+  rings (the yellow accent is too light on the light theme). Only disable an a11y rule with a comment saying why.
 * Colours and sizes are CSS variables on `:root` at the top of `App.css` (`--pt-accent`, `--pt-bg`, ...). Change the
   theme there; don't hardcode colours in components.
 * Custom classes use the `pt-` prefix (e.g. `pt-card`, `pt-sidebar`) so they never clash with Bootstrap.
@@ -54,7 +59,7 @@ React 19, TypeScript 5.9, Vite 7, Bootstrap 5, axios. Tests with Jest 30 + Testi
   when the same URL has several.
 * Mock HTTP in tests with `jest-fetch-mock` (`fetchMock.resetMocks()` in `beforeEach`); tests must not hit the network.
 * If a snapshot changes, check the diff is intended before updating it with `npx jest -u`.
-* Jest enforces ≥75% global coverage (branches, functions, lines, statements) over the tested files: every new
+* Jest enforces ≥90% global coverage (branches, functions, lines, statements) over every file in `src/`: every new
   component needs its own test file.
 * Run Prettier only on the files you change (`npx prettier --write <files>`), not on `src/` or the whole project.
 

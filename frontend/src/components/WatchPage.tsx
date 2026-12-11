@@ -71,7 +71,10 @@ const WatchPage = () => {
 
   return (
     <div className="pt-watch-layout">
-      <main className="pt-watch-main">
+      {/* A div, not <main>: App already wraps every page in the one <main> landmark. */}
+      <div className="pt-watch-main">
+        {/* The catalogue has no caption files (videoGrabber downloads none), so there is no <track> to add. */}
+        {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
         <video
           className="pt-player"
           src={`${getEnv().MEDIA_BASE_URL}/${encodeURIComponent(video.fileKey)}.mp4`}
@@ -116,7 +119,7 @@ const WatchPage = () => {
         )}
 
         <CommentsSection key={video.id} videoId={video.id} signedIn={user !== null} />
-      </main>
+      </div>
 
       <aside className="pt-watch-recommendations" aria-labelledby="recommendations-heading">
         <h2 id="recommendations-heading">Up next</h2>
