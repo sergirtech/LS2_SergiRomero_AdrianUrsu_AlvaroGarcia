@@ -1,6 +1,6 @@
 # Project status
 
-Update this file when a step is finished. Last update: 2026-12-02.
+Update this file when a step is finished. Last update: 2026-12-11.
 
 ## Epic 1 — Authentication (US-01, US-02) · merged to `main` (#2)
 
@@ -175,6 +175,30 @@ Prompt: [`prompts/14-video-analytics.md`](../prompts/14-video-analytics.md). Dec
 Known limits:
 * Views are not deduplicated: a reload counts again (D27).
 * No history over time (views per day, etc.): only the current totals.
+
+## Improvement — Watch history · branch `feature/watch-history` · in progress
+
+Prompt: [`prompts/16-watch-history.md`](../prompts/16-watch-history.md). Decision: D28 in
+[`decisions.md`](decisions.md).
+
+| Step | Task                                                                                     | Status |
+|------|------------------------------------------------------------------------------------------|--------|
+| B1   | Domain `WatchedVideo`; ports `RecordWatchUseCase`, `ListWatchHistoryUseCase`, `RemoveFromWatchHistoryUseCase`, `ClearWatchHistoryUseCase`, `WatchHistoryRepository`; `WatchHistoryService` | done |
+| B2   | `watch_history` table (user + video as primary key, deleted with either), `WatchHistoryPersistenceAdapter` | done |
+| B3   | `GET` / `DELETE /api/history`, `PUT` / `DELETE /api/history/{videoId}` (session); `/history` added to the SPA routes | done |
+| B4   | Backend tests (283 tests, JaCoCo met: 99.2% instructions)                                 | done   |
+| F1   | `historyApi.ts`; `WatchPage` records the video for signed-in users                        | done   |
+| F2   | `HistoryPage` at `/history`: grouped by day, remove one, clear all with confirmation, load more, empty and error states, mobile layout | done |
+| F3   | Profile: "Downloaded videos", "Account" and "Help and support" removed; "Playback history" and the sidebar go to `/history`; `/profile/history` redirects | done |
+| F4   | Frontend tests (175 tests, coverage thresholds met)                                      | done   |
+| C1   | Browser check (dev backend + Vite): light, dark, mobile, remove, clear, empty state, profile, redirect | done |
+| C2   | Prompt approved, PR reviewed, squash merge                                               | pending |
+
+Also in this branch: the active sidebar item uses dark text on the yellow accent in both themes (in dark mode its
+light text could not be read).
+
+Known limits:
+* Not in the E2E suite yet (the suite is in the `feature/e2e-tests` PR, not on `main`).
 
 ## Other epics
 

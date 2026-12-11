@@ -5,6 +5,7 @@ import { useAuth } from '../useAuth';
 import { useVideos } from '../useVideos';
 import { fetchVideo, VideoNotFoundError, type VideoDetailDto } from '../videosApi';
 import { recordView } from '../analyticsApi';
+import { recordWatch } from '../historyApi';
 import CommentsSection from './CommentsSection';
 import VideoGrid from './VideoGrid';
 
@@ -41,6 +42,13 @@ const WatchPage = () => {
       });
     return () => controller.abort();
   }, [videoId]);
+
+  // A signed-in user's history gets the video once it has loaded (also when the session check ends after it).
+  const loadedVideoId = video?.id;
+  const userId = user?.id;
+  useEffect(() => {
+    if (loadedVideoId !== undefined && userId !== undefined) void recordWatch(loadedVideoId);
+  }, [loadedVideoId, userId]);
 
   if (videoState === 'loading') {
     return (
