@@ -1,10 +1,13 @@
 package com.tecnocampus.LS2.protube_back.infrastructure.web;
 
+import io.swagger.v3.oas.annotations.Hidden;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.ModelAndView;
 
+// Not part of the REST API: kept out of the OpenAPI docs.
+@Hidden
 @Controller
 public class IndexController {
 

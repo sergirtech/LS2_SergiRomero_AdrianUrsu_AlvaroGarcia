@@ -1,6 +1,7 @@
 import { getEnv } from './utils/Env';
 import type { Video } from './components/VideoCard';
 
+/** A video in a list (catalog, search, profile, history), as `GET /api/videos` returns it. */
 export interface VideoSummaryDto {
   id: number;
   fileKey: string;
@@ -11,6 +12,7 @@ export interface VideoSummaryDto {
   publishedAt: string | null;
 }
 
+/** Everything the watch page shows about a video, as `GET /api/videos/{id}` returns it. */
 export interface VideoDetailDto extends VideoSummaryDto {
   description: string | null;
   width: number;
@@ -22,6 +24,7 @@ export interface VideoDetailDto extends VideoSummaryDto {
   category: string | null;
 }
 
+/** One page of videos. `hasNext` tells the "Load more" button whether there are more. */
 export interface VideoPageDto {
   items: VideoSummaryDto[];
   page: number;
@@ -61,6 +64,7 @@ export interface VideoMetadataInput {
   category: string;
 }
 
+/** Videos per page in the catalog, search and profile lists. */
 export const PAGE_SIZE = 12;
 
 // Same limits as the backend (Video.java, Comment.java, UploadVideoUseCase): checked here only to answer faster.
@@ -71,6 +75,7 @@ export const MAX_TAGS = 10;
 export const MAX_COMMENT_LENGTH = 1000;
 export const VIDEO_CATEGORIES = ['Music', 'Gaming', 'Education', 'Entertainment', 'Sports', 'News', 'Other'];
 
+/** The video doesn't exist (404) or the id is not valid (400). */
 export class VideoNotFoundError extends Error {}
 
 /** Error answered by the videos API, with the backend's message ({message}) when there is one. */
@@ -87,6 +92,11 @@ export class VideoApiError extends Error {
 const videosUrl = () => `${getEnv().API_BASE_URL}/videos`;
 const commentsUrl = () => `${getEnv().API_BASE_URL}/comments`;
 
+/**
+ * Turns an API video into the shape the video cards use.
+ * @param dto video from the API
+ * @returns the card data (the id as a string, for the routes)
+ */
 export const toVideo = (dto: VideoSummaryDto): Video => ({
   id: String(dto.id),
   fileKey: dto.fileKey,
@@ -111,7 +121,10 @@ export const failure = async (response: Response, fallback: string): Promise<Vid
   return new VideoApiError(response.status, data.message ?? `${fallback} (HTTP ${response.status}).`);
 };
 
-// The session lives in the JSESSIONID cookie, so the calls that need a user send credentials (D17).
+/**
+ * `fetch` with the session cookie (JSESSIONID), for the calls that need a signed-in user (decisions D17).
+ * @throws {VideoApiError} with status 0 when the server can't be reached
+ */
 export const send = async (url: string, init: RequestInit): Promise<Response> => {
   try {
     return await fetch(url, { ...init, credentials: 'include' });
@@ -133,6 +146,12 @@ export async function fetchVideoPage(page: number, signal?: AbortSignal, query =
   return (await response.json()) as VideoPageDto;
 }
 
+/**
+ * Details of one video for the watch page.
+ * @param id video id from the URL
+ * @param signal cancels the request when the page changes
+ * @throws {VideoNotFoundError} when it doesn't exist or the id is not a number
+ */
 export async function fetchVideo(id: string, signal?: AbortSignal): Promise<VideoDetailDto> {
   const response = await fetch(`${videosUrl()}/${encodeURIComponent(id)}`, { signal });
   // 400: the id is not a number (e.g. /watch/abc), so it can't exist either.
@@ -145,7 +164,10 @@ export async function fetchVideo(id: string, signal?: AbortSignal): Promise<Vide
   return (await response.json()) as VideoDetailDto;
 }
 
-/** Videos the signed-in user uploaded, newest first (US-07). */
+/**
+ * Videos the signed-in user uploaded, newest first (US-07).
+ * @throws {VideoApiError} 401 when the session expired
+ */
 export async function fetchMyVideoPage(page: number, signal?: AbortSignal): Promise<VideoPageDto> {
   const response = await send(`${videosUrl()}/mine?page=${page}&size=${PAGE_SIZE}`, { signal });
   if (!response.ok) {
@@ -154,7 +176,13 @@ export async function fetchMyVideoPage(page: number, signal?: AbortSignal): Prom
   return (await response.json()) as VideoPageDto;
 }
 
-/** Multipart upload (US-06). The browser sets the Content-Type with the multipart boundary. */
+/**
+ * Multipart upload (US-06). The browser sets the Content-Type with the multipart boundary.
+ * @param file MP4 file, up to {@link MAX_UPLOAD_BYTES}
+ * @param metadata title, description, tags and category
+ * @returns the new video
+ * @throws {VideoApiError} 400 invalid file or data, 401 no session, 413 file too big
+ */
 export async function uploadVideo(file: File, metadata: VideoMetadataInput): Promise<VideoDetailDto> {
   const form = new FormData();
   form.append('file', file);
@@ -170,6 +198,10 @@ export async function uploadVideo(file: File, metadata: VideoMetadataInput): Pro
   return (await response.json()) as VideoDetailDto;
 }
 
+/**
+ * Saves the metadata of a video the signed-in user owns (US-07). An empty category is sent as null.
+ * @throws {VideoApiError} 400 invalid data, 401 no session, 403 not the owner, 404 not found
+ */
 export async function updateVideo(id: number, metadata: VideoMetadataInput): Promise<VideoDetailDto> {
   const response = await send(`${videosUrl()}/${id}`, {
     method: 'PUT',
@@ -182,6 +214,10 @@ export async function updateVideo(id: number, metadata: VideoMetadataInput): Pro
   return (await response.json()) as VideoDetailDto;
 }
 
+/**
+ * Deletes a video the signed-in user owns, with its files and comments (US-07).
+ * @throws {VideoApiError} 401 no session, 403 not the owner, 404 not found
+ */
 export async function deleteVideo(id: number): Promise<void> {
   const response = await send(`${videosUrl()}/${id}`, { method: 'DELETE' });
   if (!response.ok) {
@@ -189,6 +225,10 @@ export async function deleteVideo(id: number): Promise<void> {
   }
 }
 
+/**
+ * Comments of a video with their replies (US-09, US-10). Sends the session so `likedByMe` is right.
+ * @throws {VideoApiError} when they can't be loaded
+ */
 export async function fetchComments(videoId: number, signal?: AbortSignal): Promise<CommentDto[]> {
   const response = await send(`${videosUrl()}/${videoId}/comments`, { signal });
   if (!response.ok) {
@@ -197,6 +237,11 @@ export async function fetchComments(videoId: number, signal?: AbortSignal): Prom
   return (await response.json()) as CommentDto[];
 }
 
+/**
+ * Adds a top-level comment to a video (US-09).
+ * @param text 1 to {@link MAX_COMMENT_LENGTH} characters
+ * @throws {VideoApiError} 400 empty or too long, 401 no session, 404 video not found
+ */
 export async function addComment(videoId: number, text: string): Promise<CommentDto> {
   const response = await send(`${videosUrl()}/${videoId}/comments`, {
     method: 'POST',

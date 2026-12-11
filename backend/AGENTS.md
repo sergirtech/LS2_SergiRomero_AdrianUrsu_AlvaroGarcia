@@ -13,6 +13,10 @@ Rules for `backend/` only. General rules are in the root [`AGENTS.md`](../AGENTS
   string patterns ambiguous and the app fails to start. New public endpoints must be added to the permit list.
 * The OAuth2 Google properties in `application.properties` are unused leftovers: there is no OAuth2 client
   dependency. Login is email + password (see `docs/decisions.md`).
+* `springdoc-openapi-starter-webmvc-ui` 2.6.0 (Boot 3.3 line; don't upgrade to 2.7+ without Boot 3.4): Swagger UI at
+  `/swagger-ui.html`, OpenAPI at `/v3/api-docs`. Every new endpoint gets `@Operation`, its `@ApiResponse`s and, if it
+  needs a session, `@SecurityRequirement(name = OpenApiConfig.SESSION)`; add its path to `ApiDocsTest`
+  (`docs/api.md`).
 * Tests: JUnit 5 + Mockito + MockMvc via `spring-boot-starter-test`. JUnit 4 and Cucumber 6 are also on the
   classpath — write new tests with JUnit 5 (`org.junit.jupiter.api.*`), not `org.junit.Test`.
 

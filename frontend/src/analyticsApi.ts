@@ -31,6 +31,7 @@ export interface AnalyticsDto {
   videos: VideoAnalyticsDto[];
 }
 
+/** Error of the analytics API: 0 network failure, 401 session expired, otherwise the HTTP status. */
 export class AnalyticsError extends Error {
   readonly status: number;
 

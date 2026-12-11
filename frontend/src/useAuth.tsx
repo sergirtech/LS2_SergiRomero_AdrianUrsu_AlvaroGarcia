@@ -1,12 +1,14 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { getEnv } from './utils/Env';
 
+/** The signed-in user, as `/api/auth/me`, `/login` and `/register` return it. */
 export interface User {
   id: number;
   email: string;
   username: string;
 }
 
+/** Data of the register form. */
 export interface RegisterData {
   email: string;
   username: string;
@@ -16,14 +18,22 @@ export interface RegisterData {
 type AuthStatus = 'loading' | 'ready';
 
 interface AuthContextValue {
+  /** The signed-in user, or null for a visitor. */
   user: User | null;
+  /** 'loading' until the session check of the first load answers. */
   status: AuthStatus;
+  /** Creates the account and signs in. Throws {@link AuthError}. */
   register: (data: RegisterData) => Promise<User>;
+  /** Signs in. Throws {@link AuthError}. */
   login: (email: string, password: string) => Promise<User>;
+  /** Ends the session. */
   logout: () => Promise<void>;
 }
 
-// Error from the auth API: 400 has field errors, 401 bad credentials, 409 duplicate user, 0 network failure.
+/**
+ * Error from the auth API: 400 has field errors (`fieldErrors`), 401 bad credentials, 409 duplicate user,
+ * 0 network failure.
+ */
 export class AuthError extends Error {
   readonly status: number;
   readonly fieldErrors: Record<string, string>;
@@ -62,6 +72,10 @@ const readUser = async (response: Response): Promise<User> => {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+/**
+ * Keeps the signed-in user for the whole app. On load it asks `/api/auth/me` to restore the session after a reload.
+ * Wrap the app with it and read it with {@link useAuth}.
+ */
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [status, setStatus] = useState<AuthStatus>('loading');
@@ -97,6 +111,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
 
+/**
+ * The signed-in user and the register, login and logout actions.
+ * @throws Error when used outside an {@link AuthProvider}
+ */
 export const useAuth = (): AuthContextValue => {
   const context = useContext(AuthContext);
   if (!context) {

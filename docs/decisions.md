@@ -260,3 +260,28 @@ way to like a video.
 * Not done: a "liked videos" list (the team decided not to build a favourites page), dislikes, likes in the catalog
   cards.
 
+
+## D30 — API documentation generated from the code with springdoc-openapi (Proposed, improvement)
+The README lists "Documentation (Swagger, JSDocs etc.)" as an improvement, and the API had grown to ~30 endpoints
+documented only in `project-status.md` and the decisions.
+* `springdoc-openapi-starter-webmvc-ui` **2.6.0** generates the OpenAPI 3 document from the controllers
+  (`/v3/api-docs`, also `.yaml`) and serves Swagger UI (`/swagger-ui.html`). 2.6.x is the line for Spring Boot 3.3;
+  2.7+ needs Spring Framework 6.2. Generated from the code, so it can't drift from the real endpoints like a
+  hand-written file would.
+* Public in every profile, also in Docker, so the team and the professor can try the API on port 8080. Nothing in it
+  is secret: it only describes endpoints that are already public to the SPA. `SecurityConfig` needs no change: the
+  docs paths are outside `/api/**`, which already falls under `anyRequest().permitAll()`.
+* Only `/api/**` (`springdoc.paths-to-match`); `IndexController` (SPA routes) and `TestController` (`/api/hello`) are
+  `@Hidden`. Logout is not a controller method (Spring Security filter), so `OpenApiConfig` adds it by hand.
+* The session is described as an `apiKey` scheme in a cookie (`JSESSIONID`) and the protected endpoints reference it
+  with `@SecurityRequirement`. Swagger UI can't set that cookie by hand (browsers forbid it), but calling login from
+  the same page sets it, so the protected calls work after that.
+* `springdoc.override-with-generic-response=false`: otherwise every `@ExceptionHandler` of `ApiExceptionHandler`
+  (409, 413, 500...) would be listed on every endpoint. Each method lists its own `@ApiResponse`s instead.
+* Error bodies are `Map`s, so they have no schema in the document; their shape is explained in the API description
+  and in `docs/api.md`. A record only for the docs would be dead code that fails the JaCoCo per-class rule.
+* Frontend: the API clients (`*Api.ts`), hooks and helpers have JSDoc (`@param`, `@returns`, `@throws`), so editors
+  show it on hover. No HTML generated from it (TypeDoc), to avoid a new dependency.
+* `ApiDocsTest` checks the document is served, has the main paths, marks the session endpoints and that Swagger UI
+  loads with the `prod` static path pattern (`/media/**`).
+

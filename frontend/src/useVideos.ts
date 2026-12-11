@@ -4,6 +4,7 @@ import { fetchVideoPage, toVideo, type VideoPageDto } from './videosApi';
 
 type Status = 'loading' | 'ready' | 'error';
 
+/** Loads one page of videos; `signal` cancels it when the component unmounts or the source changes. */
 export type VideoPageFetcher = (page: number, signal: AbortSignal) => Promise<VideoPageDto>;
 
 /**

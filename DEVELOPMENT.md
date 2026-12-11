@@ -209,6 +209,9 @@ by the root `Dockerfile`, which serves the SPA, `/api` and `/media`). `app` wait
 connects to it as host `db`, and mounts `tooling/videos/` as its video store (`/videos/`). No `.env` or environment
 variables are needed. Stop it with `docker compose down` (add `-v` to also delete the database data).
 
+API documentation (Swagger UI) is at <http://localhost:8080/swagger-ui.html>, also in development mode; see
+[`docs/api.md`](docs/api.md).
+
 The first build takes a few minutes (Maven, Node and npm downloads); later builds reuse the Maven cache. Rebuild the
 image after code changes with `docker compose up --build`. Ports `8080` and `5432` must be free.
 
